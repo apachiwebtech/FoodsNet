@@ -1,0 +1,319 @@
+.homepage {
+  width: 100%;
+  height: auto; 
+  background: linear-gradient(to top,#FFE9E1, #87004F 40%);
+  background-color: #FFE9E1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding-bottom: 100px;
+}
+
+.Best-Seller-Section{ 
+  width: 100%;
+  height: 330px;
+  /* background-color: #fdbec3; */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+}
+.best-seller-title {
+  font-family: "Poppins", sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: #fdfdfd;
+  border-bottom: 2px solid #FFD700;
+  box-shadow: 0 4px 6px -2px rgba(255, 215, 0, 0.7); /* bottom shadow */
+  width: 100%;
+  text-align: center;
+  padding-bottom: 10px;
+}
+
+
+
+
+.best-seller-products {
+  display: flex;
+  width: 96%;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 1px 0;
+  scroll-snap-type: x mandatory; /* smooth snap scroll */
+  -webkit-overflow-scrolling: touch; /* smooth iOS scrolling */
+}
+
+.product-card {
+  width: 30%;
+  flex: 0 0 auto;   /* prevent shrinking */
+  background: #fff;
+    height: 205px;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  padding: 5px;
+  text-align: center;
+  scroll-snap-align: start; /* snap effect */
+  /* padding-bottom: 20px; */
+  
+}
+
+.product-image {
+  width: 120%;
+  height: 100%; 
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.product-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;  /* makes image fill the box equally */
+  border-radius: 8px;
+}
+
+
+.product-image-container {
+  width: 100%;
+  height: 100px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #fdbec3;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.add-to-carts {
+  position: relative;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: bold;
+  width: 65%;
+  border-radius:  30%;
+  left: 38px;
+  bottom: 15px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: row;
+  
+}
+
+.add-to-cart-buttons {
+  width: 100%;
+  border-radius: 20px;
+  background: #fdfdfd;
+  color: #000;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: bold;
+  color: #ff3b3b;
+  border: 1px solid #ff3b3b;
+  border-right: 2px solid #ff3b3b;
+  border-bottom: 2px solid #ff3b3b;
+  height: 30px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Button styles for - and + */
+.quantity-controlss {
+
+  background-color: #ffffff;
+  border-bottom: 1px solid #ff3b3b;
+  border-top: 1px solid #ff3b3b;
+  border-right: 2px solid #ff3b3b;
+  border-left: 2px solid #ff3b3b;
+  position: relative;
+  /* border: none; */
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: bold;
+  width: 60%;
+  border-radius: 30% 30% 30% 30%;
+  left: 38px;
+  bottom: 15px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: row;
+  
+}
+.qty-btn-left {
+  width: 20px;
+  height: 29px;
+  border-radius: 30% 0px 0% 30%;
+    /* border-left: 2px solid #ff3b3b;
+  border-bottom: 1px solid #ff3b3b;  */
+   /* background: #fffefe; */
+  color: #ff3b3b;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.qty-btn-right {
+  width: 20px;
+  height: 29px;
+  /* border-radius: 0% 30% 30% 0%;
+  border-right: 2px solid #ff3b3b; */
+  /* border-bottom: 1px solid #ff3b3b; */
+  /* background: #fdfdfd; */
+  color: #ff3b3b;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.qty-value {
+   font-size: 14px;
+  font-weight: bold;
+  /* color: #333; */
+  min-width: 20px;
+  text-align: center;
+}
+
+
+.product-price {
+  margin-top: 0px;
+  font-size: 14px;
+  font-weight: bold;
+  color: #d62828;
+  text-align: left;
+  background-color: yellowgreen;
+  margin-left: 5px;
+  width: fit-content;
+  padding: 1px 5px;
+  border-radius: 5px;
+  border-bottom: rgb(74, 99, 24) solid 2px;
+  border-right: rgb(74, 99, 24) solid 2px;
+}
+
+
+
+.product-offer-price {
+   width: 100%;
+   display: flex;
+   flex-direction: row;
+   gap : 3px;
+   align-items: center;
+   margin-top: -15px
+}
+
+.product-original-price {
+  font-size: 12px;
+  color: #888;
+  text-decoration: line-through;
+  margin-top: 3px;
+}
+
+.product-weight {
+  font-size: 10px;
+  color: #555;
+  margin-top: 2px;
+  text-align: left;
+  margin-left: 5px;
+}
+
+.product-names {
+  font-size: 16px;
+  margin: 1px 0 2px;
+  font-weight: 500;
+  height: 36px; /* Fixed height for two lines */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2; /* Limit to two lines */
+  -webkit-box-orient: vertical;
+  text-align: left;
+  padding-bottom: 20px;
+}
+
+
+.homepage h2 {
+  font-family: "Poppins", sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: #fdfdfd;
+  border-bottom: 2px solid #FFD700;
+  box-shadow: 0 4px 6px -2px rgba(255, 215, 0, 0.7); /* bottom shadow */
+  width: 100%;
+  text-align: center;
+  padding-bottom: 10px;
+}
+
+/* Floating View Cart Button */
+.floating-cart-button {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #87004F;
+  color: #fff;
+  border: 2px solid #FFE9E1;
+  border-radius: 30px;
+  padding: 10px 25px;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+  animation: floatUpDown 2s ease-in-out infinite, glowPulse 1.5s ease-in-out infinite;
+  transition: all 0.8s ease;
+  z-index: 999;
+  opacity: 1;
+}
+
+/* Smooth float animation */
+@keyframes floatUpDown {
+  0%, 100% {
+    transform: translate(-50%, 0);
+  }
+  50% {
+    transform: translate(-50%, -10px);
+  }
+}
+
+/* Glow animation */
+@keyframes glowPulse {
+  0%, 100% {
+    box-shadow: 0 0 10px 2px rgba(255, 59, 59, 0.6);
+  }
+  50% {
+    box-shadow: 0 0 20px 4px rgba(255, 59, 59, 0.9);
+  }
+}
+
+/* Small circular version */
+.floating-cart-button.small {
+  right: 20px;
+  left: auto;
+  bottom: 60px;
+  transform: none;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  padding: 0;
+  font-size: 22px;
+  text-align: center;
+  line-height: 46px;
+  animation: glowPulse 1.5s ease-in-out infinite;
+}
+
+/* 👇 Hide animation when removed */
+.floating-cart-button.hide {
+  opacity: 0;
+  transform: translateY(50px);
+  pointer-events: none;
+}

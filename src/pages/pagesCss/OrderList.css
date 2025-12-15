@@ -1,0 +1,207 @@
+.orders-page {
+  font-family: 'Inter', Arial, sans-serif;
+  background: linear-gradient(to bottom, #fde1e5, #ffe8f3);
+  min-height: 100vh;
+  padding: 15px;
+}
+
+/* Header Section */
+.orders-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 15px;
+  padding: 0px 0;
+}
+
+.back-icon {
+  background: white;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s ease;
+}
+
+.back-icon:hover {
+  transform: scale(1.05);
+}
+
+.orders-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #4e4e4e ;
+}
+
+/* Order List Container */
+.orders-container {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Order Card */
+.order-card {
+  position: relative; /* for tick positioning */
+  background: #fff;
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.order-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.1);
+}
+
+/* ✅ Tick mark repositioned to top-right corner */
+.checkmark {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #00b86b;
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+/* Order Info Section */
+.order-header {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 5px;
+}
+
+.order-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.order-time {
+  font-weight: 600;
+  color: #222;
+  font-size: 15px;
+}
+
+.order-sub {
+  color: #777;
+  font-size: 13px;
+}
+
+/* Product Thumbnails */
+.order-items {
+  display: flex;
+  gap: 10px;
+  margin: 0px 0;
+}
+
+.order-items img {
+  width: 60px;
+  height: 60px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid #f0f0f0;
+  transition: transform 0.2s ease;
+}
+
+.order-items img:hover {
+  transform: scale(1.05);
+}
+
+/* Buttons */
+.order-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.btn {
+  flex: 1;
+  padding: 9px 0;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.reorder-btn {
+  background: #ff6b81;
+  color: #fff;
+}
+
+.reorder-btn:hover {
+  background: #ff4d68;
+}
+
+.rate-btn {
+  background: #f2f2f2;
+  color: #333;
+}
+
+.rate-btn:hover {
+  background: #e5e5e5;
+}
+
+/* Status Badge */
+.status-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+/* Delivered */
+.status-badge.delivered {
+  background: #00b86b;
+  color: #fff;
+  width: 22px;
+  height: 22px;
+  font-size: 14px;
+  border-radius: 50%;
+  justify-content: center;
+  align-items: center;
+}
+
+/* On the way */
+.status-badge.ontheway {
+  background: #ffbb33;
+  color: #fff;
+}
+
+/* Packing */
+.status-badge.packing {
+  background: #888;
+  color: #fff;
+}
+
+
+.delete-btn1 {
+  background: #ff4d4f;
+  color: #fff;
+}
+
+.delete-btn:hover {
+  background: #ff1a1c;
+}

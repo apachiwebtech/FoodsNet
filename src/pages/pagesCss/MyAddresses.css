@@ -1,0 +1,240 @@
+/* 🌸 Container setup */
+.address-container {
+  font-family: "Inter", sans-serif;
+  background: linear-gradient(to bottom, #ffe5e9, #fffaf8 60%);
+  padding: 16px;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+/* 🧭 Header */
+.address-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.address-header h2 {
+  font-size: 18px;
+  color: #2e2e2e;
+  font-weight: 600;
+}
+
+.back-btn2 {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  border: none;
+  font-size: 18px;
+  color: #444;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+}
+
+/* ➕ Add Address */
+.add-address-section {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.add-address-btn {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(90deg, #ff7043, #ffab40);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(255, 140, 0, 0.2);
+  transition: transform 0.2s ease;
+}
+
+.add-address-btn:hover {
+  transform: scale(1.03);
+}
+
+/* 💾 Saved Address Title */
+.saved-title {
+  margin: 10px 0 14px 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #555;
+}
+
+/* 🏠 Address Cards */
+.address-card {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0px 3px 8px rgba(0, 0, 0, 0.08);
+  transition: all 0.2s ease;
+}
+
+.address-card:hover {
+  transform: translateY(-2px);
+}
+
+.address-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.address-icon {
+  color: #ffb300;
+  font-size: 18px;
+}
+
+.address-top h3 {
+  font-size: 15px;
+  color: #333;
+  font-weight: 600;
+}
+
+.distance {
+  margin-left: auto;
+  font-size: 12px;
+  color: #1fa855;
+  font-weight: 500;
+}
+
+.address-details {
+  font-size: 13.5px;
+  color: #444;
+  margin: 6px 0;
+  line-height: 1.5;
+}
+
+.address-phone {
+  font-size: 13px;
+  color: #666;
+  margin-top: 4px;
+}
+
+/* 🔗 Share Box */
+.share-section {
+  background: #fffaf2;
+  border: 1px dashed #ffc58a;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.share-section p {
+  font-size: 13px;
+  color: #444;
+  margin: 0;
+}
+
+.share-icon {
+  color: #ff9800;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+/* 📦 New Address Form */
+.new-address-form {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 18px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+  animation: slideDown 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.new-address-form input,
+.new-address-form textarea {
+  width: 93%;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  transition: border-color 0.2s ease;
+}
+
+.new-address-form input:focus,
+.new-address-form textarea:focus {
+  border-color: #ff9800;
+  outline: none;
+}
+
+.save-address-btn {
+  background: linear-gradient(90deg, #ff7043, #ffab40);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.save-address-btn:hover {
+  transform: scale(1.02);
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 🟢 Use Address Button */
+.use-address-btn {
+  width: 100%;
+  padding: 10px;
+  background: #fff8f3;
+  color: #ff7043;
+  border: 1px solid #ffb580;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: all 0.2s ease;
+}
+
+.use-address-btn:hover {
+  background: #ffe1cc;
+}
+
+.use-address-btn.active {
+  background: linear-gradient(90deg, #ff7043, #ffab40);
+  color: white;
+  border: none;
+}
+
+/* ✅ Selected Address Highlight */
+.address-card.selected {
+  border: 2px solid #ffab40;
+  box-shadow: 0 0 8px rgba(255, 171, 64, 0.3);
+}
+
+.selected-check {
+  color: #ff9800;
+  font-size: 18px;
+}

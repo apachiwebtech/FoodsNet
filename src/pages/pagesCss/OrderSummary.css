@@ -1,0 +1,242 @@
+
+
+/* Header */
+/* Ensure the whole page is contained */
+.order-summary-page {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: linear-gradient(to top, #fde1e5, #ffe8f3);
+  /* padding: 20px; */
+  max-width: 500px;
+  margin: 0px auto;   /* add top-bottom margin */
+  /* border-radius: 12px; */
+  box-sizing: border-box; /* prevent padding overflow */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Fix header alignment */
+.headers {
+  width: 100%;
+  padding-left: 15px;
+  padding-right: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  /* margin-bottom: 12px; */
+  box-sizing: border-box;
+}
+
+
+.back-arrow,
+.delete {
+  font-size: 20px;
+  cursor: pointer;
+  color: #fcfcfc;
+  transition: transform 0.2s;
+}
+
+.back-arrow:hover,
+.delete:hover {
+  transform: scale(1.1);
+  color: #fcfbfb;
+}
+
+/* Order Info */
+.arrived {
+  font-size: 14px;
+  color: #777;
+  margin-bottom: -10px;
+}
+
+.download a {
+  font-size: 14px;
+  color: #2e7d32;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.download a:hover {
+  text-decoration: underline;
+}
+
+/* Items */
+.items-list {
+  margin-top: -5px;
+  width: 94%;
+}
+
+.items-list h3 {
+  font-size: 15px;
+  margin-bottom: 12px;
+  color: #444;
+}
+
+.item-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: white;
+  padding: 12px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  transition: transform 0.2s;
+}
+
+.item-card:hover {
+  transform: translateY(-2px);
+}
+
+.item-card img {
+  width: 55px;
+  height: 55px;
+  border-radius: 8px;
+  margin-right: 10px;
+  object-fit: cover;
+  border: 1px solid #eee;
+}
+
+.item-info {
+  flex: 1;
+}
+
+.item-name {
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 3px;
+  color: #333;
+}
+
+.item-qty {
+  font-size: 12px;
+  color: #777;
+}
+
+.item-price {
+  font-size: 14px;
+  font-weight: bold;
+  color: #111;
+}
+
+.price-box {
+  text-align: right;
+}
+
+.old-price {
+  font-size: 12px;
+  color: #999;
+  text-decoration: line-through;
+  margin-right: 5px;
+}
+
+/* Feedback */
+.feedback {
+  width: 84%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fffbe6;
+  padding: 14px;
+  border-radius: 10px;
+  margin: 18px 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.rate-btn {
+  background: #00c853;
+  border: none;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background 0.2s;
+}
+
+.rate-btn:hover {
+  background: #00a846;
+}
+
+/* Bill */
+.bill {
+  width: 86%;
+  background: white;
+  padding: 15px;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.bill h3 {
+  font-size: 15px;
+  margin-bottom: 12px;
+  color: #444;
+}
+
+.bill-row {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px 0;
+  font-size: 14px;
+  color: #333;
+}
+
+.discount {
+  color: #2962ff;
+  font-weight: 500;
+}
+
+.total {
+  font-weight: bold;
+  font-size: 15px;
+  border-top: 1px solid #eee;
+  padding-top: 10px;
+  color: #111;
+}
+
+
+/* Order Details */
+.order-details {
+  width: 86%;
+  background: white;
+  padding: 15px;
+  border-radius: 12px;
+  margin-top: 18px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.order-details h3 {
+  font-size: 15px;
+  margin-bottom: 12px;
+  color: #444;
+}
+
+.detail-row {
+  margin: 8px 0;
+}
+
+.detail-row .label {
+  display: block;
+  font-size: 13px;
+  color: #777;
+}
+
+.detail-row .value {
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+}
+
+.copy {
+  margin-left: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  color: #555;
+}
+
+.copy:hover {
+  color: #000;
+}
