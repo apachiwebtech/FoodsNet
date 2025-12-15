@@ -1,0 +1,130 @@
+import { BrowserRouter, Route, Routes, Navigate } from 'react-router-dom';
+import './App.css';
+import AuthPage from './login_registration/AuthPage';
+import Homepage from './pages/Homepage';
+import Profile from './pages/Profile';
+import Cartpage from './pages/Cartpage';
+import OrderList from './pages/OrderList';
+import CategoryPage from './pages/CategoryPage';
+import Wishlist from './pages/Wishlist';
+import OrderSummary from './pages/OrderSummary';
+import MyAddresses from './pages/MyAddresses';
+import ProductDetailsPage from './pages/productdetails/ProductDetailsPage';
+
+// 🔒 Protect pages (require login)
+const ProtectedRoute = ({ children }) => {
+  const user = localStorage.getItem("user_id");
+  return user ? children : <Navigate to="/" replace />;
+};
+
+// 🚫 Prevent logged-in user from visiting login page
+const PreventAuthAccess = ({ children }) => {
+  const user = localStorage.getItem("user_id");
+  return user ? <Navigate to="/home" replace /> : children;
+};
+
+function App() {
+  return (
+    <div style={{ width: "100%" }}>
+      <BrowserRouter>
+        <Routes>
+
+          {/* Login Page */}
+          <Route 
+            path="/" 
+            element={
+              <PreventAuthAccess>
+                <AuthPage />
+              </PreventAuthAccess>
+            } 
+          />
+
+          {/* Protected Routes */}
+          <Route 
+            path='/home' 
+            element={
+              <ProtectedRoute>
+                <Homepage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route 
+            path='/category' 
+            element={
+              <ProtectedRoute>
+                <CategoryPage />
+              </ProtectedRoute>
+            } 
+          />
+
+          <Route 
+            path='/profile' 
+            element={
+              <ProtectedRoute>
+                <Profile />
+              </ProtectedRoute>
+            } 
+          />
+
+          <Route 
+            path='/cartpage' 
+            element={
+              <ProtectedRoute>
+                <Cartpage />
+              </ProtectedRoute>
+            } 
+          />
+
+          <Route 
+            path='/orderlist' 
+            element={
+              <ProtectedRoute>
+                <OrderList />
+              </ProtectedRoute>
+            } 
+          />
+
+          <Route 
+            path='/wishlist' 
+            element={
+              <ProtectedRoute>
+                <Wishlist />
+              </ProtectedRoute>
+            } 
+          />
+
+          <Route 
+            path='/ordersummary' 
+            element={
+              <ProtectedRoute>
+                <OrderSummary />
+              </ProtectedRoute>
+            } 
+          />
+
+          <Route 
+            path="/myaddresses" 
+            element={
+              <ProtectedRoute>
+                <MyAddresses />
+              </ProtectedRoute>
+            } 
+          />
+
+          <Route 
+            path="/productpage/:product_id" 
+            element={
+              <ProtectedRoute>
+                <ProductDetailsPage />
+              </ProtectedRoute>
+            } 
+          />
+
+        </Routes>
+      </BrowserRouter>
+    </div>
+  );
+}
+
+export default App;
