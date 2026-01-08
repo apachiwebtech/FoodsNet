@@ -9,6 +9,8 @@
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 
+
+
 .logo {
   width: 50px;
   height: 100px;
@@ -360,7 +362,7 @@ body.sidebar-open {
   justify-content: center;
   flex-direction: row;
   gap: 10px;
-  background-image: url(../assets/Untitled\ design.jpg);
+  background-image: url(../components/assets/Untitleddesign.jpg);
   background-size: cover;      /* ✅ fill container */
   background-position: center; /* ✅ center */
   background-repeat: no-repeat;

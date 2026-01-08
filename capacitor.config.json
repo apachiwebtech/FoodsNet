@@ -1,0 +1,6 @@
+{
+  "appId": "com.kokangems.app",
+  "appName": "kokngem",
+  "webDir": "build",
+  "bundledWebRuntime": false
+}

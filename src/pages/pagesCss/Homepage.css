@@ -20,6 +20,8 @@
   align-items: center;
 
 }
+
+
 .best-seller-title {
   font-family: "Poppins", sans-serif;
   font-size: 20px;
@@ -34,6 +36,9 @@
 
 
 
+.header-right svg {
+  display: inline-block;
+}
 
 .best-seller-products {
   display: flex;

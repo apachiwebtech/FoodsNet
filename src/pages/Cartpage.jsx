@@ -2,12 +2,13 @@ import React, { useState } from "react";
 import { FaArrowLeft, FaHeart, FaTrash } from "react-icons/fa";
 import "./pagesCss/Cartpage.css";
 import { useNavigate } from "react-router-dom";
-import f1 from "../assets/Kokan-Gem-Amboli-pith-200gm-01.jpg"
-import f2 from "../assets/Kokan-Gem-Cashew-bar-12gm-x-10-01.jpg"
+import f1 from "../components/assets/Kokan-Gem-Amboli-pith-200gm-01.jpg"
+import f2 from "../components/assets/Kokan-Gem-Cashew-bar-12gm-x-10-01.jpg"
 import { IoIosArrowBack } from "react-icons/io";
+
 const Cartpage = () => {
 
-  const navigation = useNavigate();
+  const navigate = useNavigate();
   // Example state (you can fetch from API / props)
   const [cartItems, setCartItems] = useState([
     {
@@ -29,11 +30,11 @@ const Cartpage = () => {
     <div className="cart-page">
       {/* Header */}
       <div className="cart-header" style={{paddingLeft: "15px",paddingRight:"10px", paddingTop: "10px"}}>
-<button className="back-btn2" onClick={() => navigation(-1)} >
+<button className="back-btn2" onClick={() => navigate(-1)} >
           <IoIosArrowBack />
         </button>
         <h2 className="cart-title">Your Shopping Cart</h2>
-        <button className="icon-btn" onClick={() => navigation('/wishlist')}>
+        <button className="icon-btn" onClick={() => navigate('/wishlist')}>
           <FaHeart style={{ color: "#fff", fontSize: 25, paddingRight: "3px"}} />
         </button>
       </div>
@@ -82,7 +83,7 @@ const Cartpage = () => {
                 </button>
               </div>
             ))}
-            <button className="add-more-btn">+ Add more items</button>
+            <button className="add-more-btn" onClick={()=> navigate('/home')}>+ Add more items</button>
           </div>
 
           {/* Suggestions Section */}

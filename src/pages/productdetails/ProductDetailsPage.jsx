@@ -36,7 +36,7 @@ const ProductDetailsPage = () => {
                   <IoIosArrowBack />
                 </button>
         {/* <div className="header-title">{product.name}</div> */}
-        <div className="cart-icon">🛒<span className="cart-count">3</span></div>
+        <div onClick={()=> navigate('/cartpage')} className="cart-icon">🛒<span className="cart-count">3</span></div>
       </div>
     <div className="product-detail-container">
       {/* Header */}

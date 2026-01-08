@@ -3,64 +3,131 @@ import { useNavigate, useLocation } from "react-router-dom";
 import "./Header.css";
 import { FaWallet, FaUser, FaSearch } from "react-icons/fa";
 import Slider from "react-slick";
-import Profile from "../pages/Profile"; 
-import offer from "../assets/images.jpg";
-import m1 from "../assets/newimg/—Pngtree—cashew nuts clipart - isolated_16395954.png";
-import m2 from "../assets/newimg/papadnew.png";
-import m3 from "../assets/newimg/sweets.png";
-import m4 from "../assets/newimg/Syrups-and-Juices.png";
-import m5 from "../assets/newimg/cart.png";
-import m6 from "../assets/cart.png";
+import Profile from "../pages/Profile";
+import offer from "../components/assets/images.jpg";
+import allImg from "../components/assets/cart.png"; // ✅ FIXED (was missing)
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
-
+import { BaseUrl } from "../baseURL";
 
 const Header2 = () => {
-  // const user_id = localStorage.getItem("user_id");
-  // console.log("User ID:", user_id);
+  const [vendors, setVendors] = useState([]);
+  const [selectedVendor, setSelectedVendor] = useState("");
   const [showProfile, setShowProfile] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
-  const navigate = useNavigate();
-  const location = useLocation(); // ✅ to detect route change
 
-  const menus = [
-    { img: m5, label: "All", size: 40 },
-    { img: m1, label: "Flavoured Cashews", size: 40 },
-    { img: m2, label: "Papads", size: 40 },
-    { img: m3, label: "Sweets", size: 40 },
-    { img: m4, label: "Syrups and Juices", size: 40 },
-    { img: m6, label: "More", size: 40 },
-  ];
-
+  const [menus, setMenus] = useState([]);
   const [activeMenu, setActiveMenu] = useState("All");
+
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const menuRef = useRef(null);
   const indicatorRef = useRef(null);
 
-  // Automatically close profile overlay if route changes
+  /* =======================
+     FETCH VENDORS
+  ======================= */
+  useEffect(() => {
+    const fetchVendors = async () => {
+      try {
+        const res = await fetch(`${BaseUrl}/backend.php`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fetchVendors: true }),
+        });
+
+        const data = await res.json();
+        if (data.status === "success") {
+          setVendors(data.vendors);
+          setSelectedVendor(data.vendors[0]?.company_name || "");
+        }
+      } catch (err) {
+        console.error("Error fetching vendors:", err);
+      }
+    };
+
+    fetchVendors();
+  }, []);
+
+  /* =======================
+     FETCH CATEGORIES
+  ======================= */
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const res = await fetch(`${BaseUrl}/backend.php`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fetchCategories: true }),
+        });
+
+        const data = await res.json();
+
+        if (data.status === "success") {
+          const formattedMenus = [
+            {
+              id: "all",
+              label: "All",
+              img: allImg,
+              size: 40,
+            },
+            ...data.categories.map((cat) => ({
+              id: cat.id,
+              label: cat.category,
+              img: cat.upload_image
+                ? `${BaseUrl}/upload/category/${cat.upload_image}`
+                : allImg,
+              size: 40,
+            })),
+          ];
+
+          setMenus(formattedMenus);
+        }
+      } catch (err) {
+        console.error("Category fetch error:", err);
+      }
+    };
+
+    fetchCategories();
+  }, []);
+
+  /* =======================
+     MENU INDICATOR
+  ======================= */
+  useEffect(() => {
+    const menuEl = menuRef.current;
+    const indicatorEl = indicatorRef.current;
+
+    if (!menuEl || !indicatorEl || menus.length === 0) return;
+
+    const activeIndex = menus.findIndex(
+      (m) => m.label === activeMenu
+    );
+
+    const activeItem = menuEl.children[activeIndex];
+    if (activeItem) {
+      indicatorEl.style.width = `${activeItem.offsetWidth}px`;
+      indicatorEl.style.transform = `translateX(${activeItem.offsetLeft}px)`;
+    }
+  }, [activeMenu, menus]);
+
+  /* =======================
+     AUTO CLOSE PROFILE ON ROUTE CHANGE
+  ======================= */
   useEffect(() => {
     if (showProfile) {
       setIsClosing(true);
       setTimeout(() => {
         setShowProfile(false);
         setIsClosing(false);
-      }, 300); // match animation duration
+      }, 300);
     }
-  }, [location]); // 🔑 trigger whenever route changes
+  }, [location]);
 
-  useEffect(() => {
-    const menuEl = menuRef.current;
-    const indicatorEl = indicatorRef.current;
-    if (menuEl && indicatorEl) {
-      const activeIndex = menus.findIndex((m) => m.label === activeMenu);
-      const activeItem = menuEl.children[activeIndex];
-      if (activeItem) {
-        const { offsetLeft, offsetWidth } = activeItem;
-        indicatorEl.style.width = `${offsetWidth}px`;
-        indicatorEl.style.transform = `translateX(${offsetLeft}px)`;
-      }
-    }
-  }, [activeMenu, menus]);
-
+  /* =======================
+     SLIDER SETTINGS
+  ======================= */
   const sliderSettings = {
     dots: true,
     infinite: true,
@@ -77,7 +144,7 @@ const Header2 = () => {
     setTimeout(() => {
       setShowProfile(false);
       setIsClosing(false);
-    }, 350); 
+    }, 300);
   };
 
   return (
@@ -86,10 +153,19 @@ const Header2 = () => {
       <div className="header-top">
         <div className="header-left">
           <p className="blinkit-text">Konkn Gem</p>
-          <h2 className="time-text" style={{ border: "none", boxShadow: "none", textAlign: "left" }}>
-            14 minutes
-          </h2>
-          <p className="location-text">Ram Nagar, Goregaon, Konkan ▼</p>
+
+          <select
+            value={selectedVendor}
+            onChange={(e) => setSelectedVendor(e.target.value)}
+            className="form-select form-select-sm"
+            style={{ minWidth: "100px" }}
+          >
+            {vendors.map((v) => (
+              <option key={v.id} value={v.company_name}>
+                {v.company_name}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div className="header-right">
@@ -113,11 +189,17 @@ const Header2 = () => {
       <div className="menu" ref={menuRef}>
         {menus.map((menu) => (
           <div
-            key={menu.label}
-            className={`menu-item ${activeMenu === menu.label ? "active" : ""}`}
+            key={menu.id}
+            className={`menu-item ${
+              activeMenu === menu.label ? "active" : ""
+            }`}
             onClick={() => setActiveMenu(menu.label)}
           >
-            <img src={menu.img} alt={menu.label} style={{ width: `${menu.size}px`, height: `${menu.size}px` }} />
+            {/* <img
+              src={menu.img}
+              alt={menu.label}
+              style={{ width: menu.size, height: menu.size }}
+            /> */}
             <p>{menu.label}</p>
           </div>
         ))}
@@ -126,7 +208,7 @@ const Header2 = () => {
 
       {/* Offer banner */}
       <div className="offer-banner">
-        <Slider {...sliderSettings} style={{ width: "80%", marginTop: "80px", marginRight: "5px" }}>
+        <Slider {...sliderSettings} style={{ width: "80%", marginTop: "80px" }}>
           {[offer, offer, offer, offer].map((img, i) => (
             <div key={i} className="offer-cards">
               <img src={img} alt={`Offer ${i + 1}`} />
@@ -138,7 +220,10 @@ const Header2 = () => {
       {/* Profile overlay */}
       {showProfile && (
         <div className="profile-overlay" onClick={handleCloseProfile}>
-          <div className={`profile-drawer ${isClosing ? "slide-out" : ""}`} onClick={(e) => e.stopPropagation()}>
+          <div
+            className={`profile-drawer ${isClosing ? "slide-out" : ""}`}
+            onClick={(e) => e.stopPropagation()}
+          >
             <Profile onBack={handleCloseProfile} />
           </div>
         </div>

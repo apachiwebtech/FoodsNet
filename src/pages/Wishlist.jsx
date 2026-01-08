@@ -3,7 +3,7 @@ import "./pagesCss/Wishlist.css";
 import { FaTrash } from "react-icons/fa";
 import { IoIosArrowBack } from "react-icons/io";
 import { useNavigate } from "react-router-dom";
-import w1 from "../assets/Kokan-Gem-Besan-laddu-200-gm-01.jpg";
+import w1 from "../components/assets/Kokan-Gem-Besan-laddu-200-gm-01.jpg";
 import Footer from "../components/Footer";
 const Wishlist = () => {
   const navigate = useNavigate();

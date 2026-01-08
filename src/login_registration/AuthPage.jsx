@@ -1,182 +1,145 @@
-// import React, { useState } from "react";
-// import "./Authpage.css";
-// import Header from "../components/Header"; // optional if you want top header
-// import { useNavigate } from "react-router-dom";
-// import logo from "../assets/logo.png";
-// export default function AuthPage() {
-//   const [activeTab, setActiveTab] = useState("login");
-//   const navigate = useNavigate();
-
-//   const handleLogin = (e) => {
-//     e.preventDefault();
-//     // Add authentication logic here
-//     navigate("/home");
-//   };
-
-//   const handleSignup = (e) => {
-//     e.preventDefault();
-//     // Add signup logic here
-//     navigate("/home");
-//   };
-
-//   return (
-//     <div className="auth-page">
-//       <img src={logo} alt="Logo" className="auth-logo" style={{marginTop: "-300px", width:"40%", height:"auto" }}/>
-//       <div className="auth-card">
-//         {/* Tabs */}
-//         <div className="auth-tabs">
-//           <button
-//             onClick={() => setActiveTab("login")}
-//             className={activeTab === "login" ? "active" : ""}
-//           >
-//             Login
-//           </button>
-//           <button
-//             onClick={() => setActiveTab("signup")}
-//             className={activeTab === "signup" ? "active" : ""}
-//           >
-//             Signup
-//           </button>
-//         </div>
-
-//         {/* Form */}
-//         {activeTab === "login" ? (
-//           <form className="auth-form" onSubmit={handleLogin}>
-//             <input type="email" placeholder="Email" required />
-//             <input type="password" placeholder="Password" required />
-//             <button type="submit" className="btn-login">
-//               Login
-//             </button>
-//             <p className="switch-text">
-//               Don't have an account?{" "}
-//               <span onClick={() => setActiveTab("signup")}>Sign Up</span>
-//             </p>
-//           </form>
-//         ) : (
-//           <form className="auth-form" onSubmit={handleSignup}>
-//             <input type="text" placeholder="Full Name" required />
-//             <input type="email" placeholder="Email" required />
-//             <input type="password" placeholder="Password" required />
-//             <button type="submit" className="btn-signup">
-//               Signup
-//             </button>
-//             <p className="switch-text">
-//               Already have an account?{" "}
-//               <span onClick={() => setActiveTab("login")}>Login</span>
-//             </p>
-//           </form>
-//         )}
-//       </div>
-//     </div>
-//   );
-// }
-
-
 import React, { useState } from "react";
-import "./Authpage.css";
-import Header from "../components/Header"; // optional if you want top header
 import { useNavigate } from "react-router-dom";
-import logo from "../assets/logo.png";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import logo from "../components/assets/image.png";
 import { BaseUrl } from "../baseURL.jsx";
+
 export default function AuthPage() {
-  const [activeTab, setActiveTab] = useState("login");
   const navigate = useNavigate();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = async(e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
 
-    const email = e.target[0].value;
-    const password = e.target[1].value;
+    if (!email || !password) {
+      toast.error("Email and password are required");
+      return;
+    }
+
+    setLoading(true);
 
     try {
       const response = await fetch(`${BaseUrl}/login.php`, {
-
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          
-        },
-       body: JSON.stringify({
-       action: "login",
-       email,
-       password
-  }),
-        
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "login",
+          email,
+          password,
+        }),
       });
 
       const data = await response.json();
-      
-      if (data.status){
-        console.log("Logged in user ID:", data.user_id);
-        localStorage.setItem("user_id", data.user_id);
-        alert("message: " + data.message);
-        navigate("/home");
-      }
-      else {
-        alert("Error: " + data.message);
-      }
-    } catch (error) {
-      console.error("Error:", error);
-    alert("Something went wrong!");
-    }
-  }
 
-  const handleSignup = (e) => {
-    e.preventDefault();
-    // Add signup logic here
-    navigate("/home");
+      if (data.status) {
+        localStorage.setItem("user_id", data.user_id);
+        toast.success("Login successful 🎉");
+
+        setTimeout(() => {
+          navigate("/home");
+        }, 1200);
+      } else {
+        toast.error(data.message || "Invalid login");
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Server error, please try again");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div className="auth-page">
-      <img src={logo} alt="Logo" className="auth-logo" style={{marginTop: "-300px", width:"40%", height:"auto" }}/>
-      <div className="auth-card">
-        {/* Tabs */}
-        <div className="auth-tabs">
-          <button
-            onClick={() => setActiveTab("login")}
-            className={activeTab === "login" ? "active" : ""}
-          >
-            Login
-          </button>
-          <button
-            onClick={() => setActiveTab("signup")}
-            className={activeTab === "signup" ? "active" : ""}
-          >
-            Signup
-          </button>
-        </div>
+    <>
+      <ToastContainer position="top-center" autoClose={2000} />
 
-        {/* Form */}
-        {activeTab === "login" ? (
-          <form className="auth-form" onSubmit={handleLogin}>
-            <input type="email" placeholder="Email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-            <input type="password" placeholder="Password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-            <button type="submit" className="btn-login">
-              Login
-            </button>
-            <p className="switch-text">
-              Don't have an account?{" "}
-              <span onClick={() => setActiveTab("signup")}>Sign Up</span>
-            </p>
-          </form>
-        ) : (
-          <form className="auth-form" onSubmit={handleSignup}>
-            <input type="text" placeholder="Full Name" required />
-            <input type="email" placeholder="Email" required />
-            <input type="password" placeholder="Password" required />
-            <button type="submit" className="btn-signup">
-              Signup
-            </button>
-            <p className="switch-text">
-              Already have an account?{" "}
-              <span onClick={() => setActiveTab("login")}>Login</span>
-            </p>
-          </form>
-        )}
+      <div className="container-fluid min-vh-100 d-flex align-items-center justify-content-center bg-primary bg-opacity-10">
+        <div className="row w-100 justify-content-center">
+          <div className="col-11 col-sm-8 col-md-5 col-lg-4">
+
+            <div className="card shadow-lg border-0 rounded-4">
+              <div className="card-body p-4 p-md-5">
+
+                {/* Logo */}
+                <div className="text-center mb-4">
+                  <img
+                    src={logo}
+                    alt="Logo"
+                    className="img-fluid mb-3"
+                    style={{ maxHeight: "90px" }}
+                  />
+                  <h4 className="fw-bold">Welcome Back</h4>
+                  <p className="text-muted small">
+                    Login to continue
+                  </p>
+                </div>
+
+                <form onSubmit={handleLogin}>
+                  {/* Email */}
+                  <div className="mb-3">
+                    <label className="form-label">Email</label>
+                    <div className="input-group">
+                      <span className="input-group-text bg-light">
+                        <i className="bi bi-envelope"></i>
+                      </span>
+                      <input
+                        type="email"
+                        className="form-control"
+                        placeholder="Enter email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  {/* Password */}
+                  <div className="mb-4">
+                    <label className="form-label">Password</label>
+                    <div className="input-group">
+                      <span className="input-group-text bg-light">
+                        <i className="bi bi-lock"></i>
+                      </span>
+                      <input
+                        type="password"
+                        className="form-control"
+                        placeholder="Enter password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  {/* Button */}
+                  <button
+                    type="submit"
+                    className="btn btn-primary w-100 py-2 fw-semibold rounded-3"
+                    disabled={loading}
+                  >
+                    {loading ? (
+                      <>
+                        <span
+                          className="spinner-border spinner-border-sm me-2"
+                        ></span>
+                        Logging in...
+                      </>
+                    ) : (
+                      "Login"
+                    )}
+                  </button>
+                </form>
+
+              </div>
+            </div>
+
+          </div>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
