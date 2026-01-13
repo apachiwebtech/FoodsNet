@@ -37,6 +37,7 @@ export default function AuthPage() {
 
       if (data.status) {
         localStorage.setItem("user_id", data.user_id);
+        localStorage.setItem("mobile", data.mobile);
         toast.success("Login successful 🎉");
 
         setTimeout(() => {

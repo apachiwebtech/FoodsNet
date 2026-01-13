@@ -1,4 +1,4 @@
-/* .nav-bar {
+.nav-bar {
   position: sticky;
   bottom: 0;
   width: 100%;
@@ -10,7 +10,7 @@
   align-items: flex-end;
   padding-bottom: 6px;
   box-shadow: 0 -3px 12px rgba(0, 0, 0, 0.3);
-  overflow: visible; /* allow bubble to pop */
+  overflow: visible; }
 
 
 

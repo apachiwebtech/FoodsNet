@@ -1,122 +1,154 @@
-import React, { use, useEffect } from "react";
-import { FaShoppingBasket, FaWallet, FaQuestionCircle, FaChevronRight, FaBook, FaHeart, FaGift, FaFileInvoice, FaBackward, FaArrowCircleLeft, FaArrowLeft, FaShareAlt, FaInfoCircle, FaLock, FaBell, FaSignOutAlt } from "react-icons/fa";
-import "./pagesCss/Profile.css";
-import { useNavigate } from 'react-router-dom';
-import { IoIosArrowBack } from "react-icons/io";
+import React, { useEffect, useState } from "react";
+import {
+  FaBell,
+  FaChevronRight,
+  FaSignOutAlt,
+} from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
 import { BaseUrl } from "../baseURL.jsx";
-const Profile = ({ onBack}) => {
+
+const Profile = ({ onBack }) => {
   const navigate = useNavigate();
-  const [user, setUser] = React.useState(null);
-  // get user_id from localStorage
-const user_id = localStorage.getItem("user_id");
-  console.log("User ID:", user_id);
+  const [user, setUser] = useState(null);
+
+  const user_id = localStorage.getItem("user_id");
+
   useEffect(() => {
-  console.log("Profile mounted with userId:", user_id);
+    fetch(`${BaseUrl}/login.php`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "profile",
+        user_id: user_id,
+      }),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.status) setUser(data.user);
+      })
+      .catch(console.error);
+  }, [user_id]);
 
-  fetch(`${BaseUrl}/login.php`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-       
-    },
-    body: JSON.stringify({
-    action: "profile",
-    user_id: localStorage.getItem("user_id")
-  }),
-  })
-  .then(res => res.json())
-  .then(data => {
-    console.log("Fetched user data:", data);
-
-    if (data.status) {
-      setUser(data.user);  // save data in state
-      localStorage.setItem("user_data", JSON.stringify(data.user)); // store user data in localStorage
-    }
-  })
-  .catch(err => console.error(err));
-}, [user_id]);
-
-
-const handleLogout = () => {
-    localStorage.removeItem("user_id");   // remove user id
-    localStorage.removeItem("user_data");
-    alert("Logged out successfully!");
-    navigate("/");                   // redirect to login page
+  const handleLogout = () => {
+    localStorage.clear();
+    navigate("/");
   };
+
   return (
-     <div className="account-page">
-      {/* Profile Section */}
-      <div className="account-top">
-        <button className="back-btn" style={{display: "flex", justifyContent: "center ", alignItems: "center"}}>
-          <IoIosArrowBack onClick={onBack} />
+    <div
+      className="min-vh-100"
+      style={{
+        background: "linear-gradient(to bottom,#fcaeb4,#faf4f1 50%)",
+        fontFamily: "Inter, sans-serif",
+      }}
+    >
+      {/* Header */}
+      <div
+        className="position-relative text-center"
+        style={{
+          background: "linear-gradient(135deg,#87004f,#b10065)",
+          padding: "40px 0 30px",
+          borderBottomLeftRadius: 30,
+          borderBottomRightRadius: 30,
+        }}
+      >
+        {/* Back */}
+        <button
+          className="position-absolute top-0 start-0 m-3"
+          onClick={() => navigate(-1)}
+          style={{
+            width: 36,
+            height: 36,
+            borderRadius: "50%",
+            border: "none",
+            background: "#fff",
+            boxShadow: "0 3px 8px rgba(0,0,0,0.12)",
+            cursor: "pointer",
+          }}
+        >
+         <i className="bi bi-arrow-left"></i>
         </button>
-        <div className="profile-wrapper">
-          <div className="profile-circle">👤</div>
-          <h3 className="account-title">{user ? `${user.firstname} ${user.lastname}` : "Loading..."}</h3>
-          <p className="account-number">{user ? user.mobile : "Loading..."}</p>
+
+        {/* Avatar */}
+        <div
+          className="mx-auto mb-2 d-flex align-items-center justify-content-center shadow"
+          style={{
+            width: 90,
+            height: 90,
+            borderRadius: "50%",
+            background: "#fff",
+            fontSize: 36,
+          }}
+        >
+          👤
         </div>
+
+        <h5 className="fw-bold text-white mb-1">
+          {user ? `${user.firstname} ${user.lastname}` : "Loading..."}
+        </h5>
+        <p className="text-white-50 mb-0">
+          {user ? user.mobile : ""}
+        </p>
       </div>
 
-      {/* Top Actions */}
-      <div className="account-actions">
-        <div className="action-card" onClick={()=> navigate('/orderlist')}>
-          <FaShoppingBasket size={22} />
-          <p>Your orders</p>
-        </div>
-        <div className="action-card">
-          <FaWallet size={22} />
-          <p> Money</p>
-        </div>
-        <div className="action-card">
-          <FaQuestionCircle size={22} />
-          <p>Need help?</p>
-        </div>
-      </div>
+      {/* Info Card */}
+      <div className="container mt-4">
+        <div className="card border-0 shadow rounded-4">
+          <div className="card-body">
 
-      
+            {/* Orders */}
+            <div
+              className="d-flex align-items-center py-3 border-bottom"
+              style={{ cursor: "pointer" }}
+              onClick={() => navigate("/orderlist")}
+            >
+              <div
+                className="d-flex align-items-center justify-content-center me-3 shadow"
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: "50%",
+                  background: "#fff",
+                  color: "#87004f",
+                }}
+              >
+                <FaBell />
+              </div>
 
-      {/* Info List */}
-      <div className="account-info">
-        <h4>Your information</h4>
+              <span className="flex-grow-1 fw-medium">
+                Orders
+              </span>
 
-        <div className="info-item" onClick={()=> navigate('/myaddresses')}>
-          <FaBook color="#87004f9c"/> <span>Address book</span> <FaChevronRight />
-        </div>
-        <div className="info-item"  onClick={()=> navigate('/cartpage')}>
-          <FaBook color="#87004f9c"/> <span>Your Shopping Cart</span> <FaChevronRight />
-        </div>
-        <div className="info-item" onClick={()=> navigate('/wishlist')}>
-          <FaHeart color="#87004f9c" /> <span>Your wishlist</span> <FaChevronRight />
-        </div>
-        <div className="info-item">
-          <FaFileInvoice color="#87004f9c"/> <span>GST details</span> <FaChevronRight />
-        </div>
-        <div className="info-item">
-          <FaGift color="#87004f9c"/> <span>E-gift cards</span> <FaChevronRight />
-        </div>
-        <div className="info-item">
-          <FaBook color="#87004f9c"/> <span>Your prescriptions</span> <FaChevronRight />
-        </div>
-      </div>
+              <FaChevronRight className="text-muted" />
+            </div>
 
-      {/* Other Information */}
-      <div className="account-info">
-        <h4>Other Information</h4>
+            {/* Logout */}
+            <div
+              className="d-flex align-items-center py-3"
+              style={{ cursor: "pointer" }}
+              onClick={handleLogout}
+            >
+              <div
+                className="d-flex align-items-center justify-content-center me-3 shadow"
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: "50%",
+                  background: "#fff",
+                  color: "#d32f2f",
+                }}
+              >
+                <FaSignOutAlt />
+              </div>
 
-        <div className="info-item">
-          <FaShareAlt color="#87004f9c"/> <span>Share the app</span> <FaChevronRight/>
-        </div>
-        <div className="info-item">
-          <FaInfoCircle color="#87004f9c"/> <span>About us</span> <FaChevronRight />
-        </div>
-        <div className="info-item">
-          <FaLock color="#87004f9c"/> <span>Account Privacy</span> <FaChevronRight />
-        </div>
-        <div className="info-item">
-          <FaBell color="#87004f9c"/> <span>Notification preference</span> <FaChevronRight />
-        </div>
-        <div className="info-item" onClick={handleLogout}>
-          <FaSignOutAlt color="#87004f9c"/> <span>Log Out</span> <FaChevronRight />
+              <span className="flex-grow-1 fw-medium text-danger">
+                Log Out
+              </span>
+
+              <FaChevronRight className="text-muted" />
+            </div>
+
+          </div>
         </div>
       </div>
     </div>

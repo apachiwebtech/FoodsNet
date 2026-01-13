@@ -11,7 +11,7 @@
 
 .cards {
   width: 100%;
-  max-width: 150px; /* increased */
+  max-width: 120px; /* increased */
   background-color: #fff;
   border-radius: 10px;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);

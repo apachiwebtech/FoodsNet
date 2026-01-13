@@ -13,6 +13,7 @@ import offer from "../components/assets/images.jpg";
 import allImg from "../components/assets/cart.png";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
+import FloatingCartButton from "./FloatingCartButton.jsx";
 
 const Homepage = () => {
   const [products, setProducts] = useState([]);
@@ -25,7 +26,6 @@ const Homepage = () => {
   const [menus, setMenus] = useState([]);
   const [activeMenu, setActiveMenu] = useState("All");
 
-  const [showProfile, setShowProfile] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
 
   const navigate = useNavigate();
@@ -40,6 +40,7 @@ const Homepage = () => {
     decreaseQty,
     showCartButton,
     isCartButtonSmall,
+    cartCount,
   } = useCart();
 
   /* =======================
@@ -82,14 +83,14 @@ const Homepage = () => {
   /* =======================
      INITIAL PRODUCT LOAD
   ======================= */
-useEffect(() => {
-  if (!menus.length) return;
+  useEffect(() => {
+    if (!menus.length) return;
 
-  const activeCategoryId =
-    menus.find((m) => m.label === activeMenu)?.id || "";
+    const activeCategoryId =
+      menus.find((m) => m.label === activeMenu)?.id || "";
 
-  fetchProducts(selectedVendor, activeCategoryId);
-}, [activeMenu, selectedVendor, menus]);
+    fetchProducts(selectedVendor, activeCategoryId);
+  }, [activeMenu, selectedVendor, menus]);
 
 
   /* =======================
@@ -153,42 +154,42 @@ useEffect(() => {
 
 
   useEffect(() => {
-  const fetchCategories = async () => {
-    try {
-      const res = await fetch(`${BaseUrl}/backend.php`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          fetchCategories: true,
-          vendor_id: selectedVendor || null,
-        }),
-      });
+    const fetchCategories = async () => {
+      try {
+        const res = await fetch(`${BaseUrl}/backend.php`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            fetchCategories: true,
+            vendor_id: selectedVendor || null,
+          }),
+        });
 
-      const data = await res.json();
+        const data = await res.json();
 
-      if (data.status === "success") {
-        const formattedMenus = [
-          {
-            id: "",
-            label: "All",
-          },
-          ...data.categories.map((cat) => ({
-            id: cat.category_id,
-            label: `${cat.category} (${cat.product_count})`,
-            rawLabel: cat.category,
-          })),
-        ];
+        if (data.status === "success") {
+          const formattedMenus = [
+            {
+              id: "",
+              label: "All",
+            },
+            ...data.categories.map((cat) => ({
+              id: cat.category_id,
+              label: `${cat.category} (${cat.product_count})`,
+              rawLabel: cat.category,
+            })),
+          ];
 
-        setMenus(formattedMenus);
-        setActiveMenu("All");
+          setMenus(formattedMenus);
+          setActiveMenu("All");
+        }
+      } catch (err) {
+        console.error("Category fetch error:", err);
       }
-    } catch (err) {
-      console.error("Category fetch error:", err);
-    }
-  };
+    };
 
-  fetchCategories();
-}, [selectedVendor]);
+    fetchCategories();
+  }, [selectedVendor]);
 
   /* =======================
      MENU INDICATOR
@@ -206,26 +207,15 @@ useEffect(() => {
   // }, [activeMenu, menus]);
 
   useEffect(() => {
-  if (!menus.length) return;
+    if (!menus.length) return;
 
-  const activeCategoryId =
-    menus.find((m) => m.label === activeMenu)?.id || "";
+    const activeCategoryId =
+      menus.find((m) => m.label === activeMenu)?.id || "";
 
-  fetchProducts(selectedVendor, activeCategoryId);
-}, [activeMenu, selectedVendor, menus]);
+    fetchProducts(selectedVendor, activeCategoryId);
+  }, [activeMenu, selectedVendor, menus]);
 
-  /* =======================
-     PROFILE AUTO CLOSE
-  ======================= */
-  useEffect(() => {
-    if (showProfile) {
-      setIsClosing(true);
-      setTimeout(() => {
-        setShowProfile(false);
-        setIsClosing(false);
-      }, 300);
-    }
-  }, [location]);
+
 
   const sliderSettings = {
     dots: true,
@@ -239,7 +229,9 @@ useEffect(() => {
   };
 
   const goToProduct = (product) => {
-    navigate(`/productpage/${product.product_id}`, { state: product });
+    // navigate(`/productpage/${product.product_id}`, { state: product });
+    navigate(`/product/${product.product_id}`);
+
   };
 
   if (loading) return <p style={{ textAlign: "center" }}>Loading products...</p>;
@@ -253,7 +245,7 @@ useEffect(() => {
           <div className="header-left">
             <select
               value={selectedVendor}
-               onChange={(e) => setSelectedVendor(e.target.value)}
+              onChange={(e) => setSelectedVendor(e.target.value)}
               className="form-select"
               style={{ minWidth: "120px" }}
             >
@@ -266,12 +258,12 @@ useEffect(() => {
             </select>
           </div>
 
-          <div className="header-right">
-            <div className="wallet">
+          <div className="header-right m-0">
+            {/* <div className="wallet">
               <FaWallet style={{ fontSize: "24px", color: "#333" }} className="wallet-icon" />
               <span>₹0</span>
-            </div>
-            <button className="user-btn" onClick={() => setShowProfile(true)}>
+            </div> */}
+            <button className="user-btn" onClick={() => navigate("/Profile")}>
               <FaUser style={{ fontSize: "24px", color: "#333" }} className="user-icon" />
             </button>
           </div>
@@ -331,22 +323,10 @@ useEffect(() => {
             ))}
           </Slider>
         </div>
-
-        {/* PROFILE DRAWER */}
-        {showProfile && (
-          <div className="profile-overlay" onClick={() => setShowProfile(false)}>
-            <div
-              className={`profile-drawer ${isClosing ? "slide-out" : ""}`}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <Profile />
-            </div>
-          </div>
-        )}
       </div>
 
       {/* BEST SELLERS */}
-      <div className="Best-Seller-Section">
+      {/* <div className="Best-Seller-Section">
         <h2 className="best-seller-title">Best Sellers</h2>
 
         {filteredProducts.length === 0 ? (
@@ -362,7 +342,7 @@ useEffect(() => {
               justifyContent: "center",
             }}
           >
-            {/* Empty cart / no products icon */}
+            Empty cart / no products icon
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="50"
@@ -424,8 +404,7 @@ useEffect(() => {
                     className="product-offer-price"
                     onClick={() => goToProduct(product)}
                   >
-                    <div className="product-price">₹{product.discount_price}</div>
-                    <div className="product-original-price">₹{product.price}</div>
+                    <div className="product-price">₹{product.price}</div>
                   </div>
 
                   <div
@@ -446,11 +425,11 @@ useEffect(() => {
             })}
           </div>
         )}
-      </div>
-
+      </div> */}
 
       {/* FEATURED PRODUCTS */}
-      <h2 style={{ marginLeft: "15px" }}>Featured Products</h2>
+      {/* <h2 style={{ marginTop: "15px" }}>Featured Products</h2> */}
+      <h2 >Featured Products</h2>
       <div className="productcardList">
         {filteredProducts.length === 0 ? (
           <div
@@ -498,7 +477,9 @@ useEffect(() => {
                 <div className="pnames" onClick={() => goToProduct(product)}>
                   {product.title}
                 </div>
-
+                <p className="text-muted mb-1" style={{ fontSize: "0.8rem" }}>
+                  {product.vendor_name}
+                </p>
                 <div className="offer-price">
                   <div className="price">
                     ₹{product.price}
@@ -541,21 +522,15 @@ useEffect(() => {
                     </div>
                   </div>
                 )}
+
               </div>
             );
           })
         )}
       </div>
 
-      {showCartButton && (
-        <div
-          onClick={() => navigate("/cartpage")}
-          className={`floating-cart-button ${isCartButtonSmall ? "small" : "large"
-            }`}
-        >
-          {isCartButtonSmall ? "🛒" : "View Cart"}
-        </div>
-      )}
+      <FloatingCartButton />
+
 
       <Footer />
     </div>

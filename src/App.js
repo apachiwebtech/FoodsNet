@@ -10,6 +10,7 @@ import Wishlist from './pages/Wishlist';
 import OrderSummary from './pages/OrderSummary';
 import MyAddresses from './pages/MyAddresses';
 import ProductDetailsPage from './pages/productdetails/ProductDetailsPage';
+import OrderDetails from './pages/OrderDetails';
 
 // 🔒 Protect pages (require login)
 const ProtectedRoute = ({ children }) => {
@@ -85,6 +86,15 @@ function App() {
             } 
           />
 
+ <Route
+            path='/orderdetails/:id' 
+            element={
+              <ProtectedRoute>
+                <OrderDetails />
+              </ProtectedRoute>
+            }
+          />
+
           <Route 
             path='/wishlist' 
             element={
@@ -112,14 +122,15 @@ function App() {
             } 
           />
 
-          <Route 
-            path="/productpage/:product_id" 
-            element={
-              <ProtectedRoute>
-                <ProductDetailsPage />
-              </ProtectedRoute>
-            } 
-          />
+         <Route 
+  path="/product/:id" 
+  element={
+    <ProtectedRoute>
+      <ProductDetailsPage />
+    </ProtectedRoute>
+  } 
+/>
+
 
         </Routes>
       </BrowserRouter>

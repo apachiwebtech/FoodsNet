@@ -30,17 +30,14 @@ const Footer = () => {
   const handleClick = (index) => {
     setActive(index);
 
-    // ✅ Add "Wishlist" also to show loader
     if (
       menuItems[index].label === "Caegory" ||
       menuItems[index].label === "Hme" ||
       menuItems[index].label === "Wishlist"
     ) {
-      setLoading(true);
       setTimeout(() => {
         navigate(menuItems[index].path);
-        setLoading(false);
-      }, 1500);
+      }, 100);
     } else {
       navigate(menuItems[index].path);
     }
@@ -48,12 +45,7 @@ const Footer = () => {
 
   return (
     <>
-      {/* ✅ Loader overlay */}
-      {loading && (
-        <div className="loader-overlay">
-          <Loading fullPage />
-        </div>
-      )}
+    
 
       {/* Footer with active icon */}
       <div className="nav-bar">

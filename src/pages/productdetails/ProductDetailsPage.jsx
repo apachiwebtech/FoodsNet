@@ -1,112 +1,295 @@
-import React, { useState } from "react";
-import { useNavigation, useParams, useLocation } from "react-router-dom";
-import { FaStar, FaHeart, FaShareAlt, FaArrowLeft } from "react-icons/fa";
-import "./ProductDetailsPage.css";
-import { useNavigate } from "react-router-dom";
-import { IoIosArrowBack } from "react-icons/io";
-
-
-
+import React, { useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { FaHeart, FaShareAlt } from "react-icons/fa";
+import { BaseUrl, ImgUrl } from "../../baseURL";
+import { useCart } from "../../components/context/CartContext";
+import Footer from "../../components/Footer";
 
 const ProductDetailsPage = () => {
-  const user_id = localStorage.getItem("user_id");
-  console.log("User ID:", user_id);
-  
-  const location = useLocation();
-  const productdetail = location.state;
-  console.log("Received product details:", productdetail);
-    const navigate = useNavigate();
-  const [quantity, setQuantity] = useState(1);
-  const [added, setAdded] = useState(false);
+  const { id } = useParams();
+  const productId = Number(id);
+  const navigate = useNavigate();
+  const {
+    quantities,
+    increaseQty,
+    decreaseQty,
+    cartCount,
+  } = useCart();
 
-  const increaseQty = () => setQuantity(quantity + 1);
-  const decreaseQty = () => quantity > 1 && setQuantity(quantity - 1);
-  const cancelOrder = () => {
-    setAdded(false);
-    setQuantity(1);
+
+  const [product, setProduct] = useState(null);
+  const qty = product ? quantities[product.product_id] || 0 : 0;
+
+
+
+  const theme = {
+    bg: "#ffe9e1",
+    light: "#fff0f5",
+    primary: "#87004f",
   };
 
-  // if (!product) return <div>Product not found!</div>;
+  useEffect(() => {
+    if (!productId) return;
+
+    fetch(`${BaseUrl}/backend.php`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fetchSingleProduct: true,
+        product_id: productId,
+      }),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.status === "success") setProduct(data.product);
+      });
+  }, [productId]);
+
+  if (!product)
+    return (
+      <p style={{ textAlign: "center", marginTop: 60, color: theme.primary }}>
+        Loading product...
+      </p>
+    );
 
   return (
-    <>
-    <div className="product-header">
-      
-        <button className="back-btn-product-detail-page" onClick={() => navigate(-1)}>
-                  <IoIosArrowBack />
-                </button>
-        {/* <div className="header-title">{product.name}</div> */}
-        <div onClick={()=> navigate('/cartpage')} className="cart-icon">🛒<span className="cart-count">3</span></div>
-      </div>
-    <div className="product-detail-container">
-      {/* Header */}
-      
+    <div  style={{background: "#FFE9E1"}}>
+      <div
+        className="position-relative text-center"
+        style={{
+          background: "linear-gradient(135deg,#87004f,#b10065)",
+          padding: "25px 0",
+          color: "#fff",
+          borderBottomLeftRadius: 30,
+          borderBottomRightRadius: 30,
+          position: "sticky",
+          top: 0,
+          zIndex: 10,
+        }}
+      >
+        {/* Back Button */}
+        <button
+          onClick={() => navigate(-1)}
+          style={{
+            position: "absolute",
+            top: "50%",
+            left: 15,
+            transform: "translateY(-50%)",
+            width: 36,
+            height: 36,
+            borderRadius: "50%",
+            border: "none",
+            background: "#fff",
+            color: "#87004f",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            cursor: "pointer",
+            boxShadow: "0 3px 8px rgba(0,0,0,0.12)",
+          }}
+        >
+          <i className="bi bi-arrow-left"></i>
+        </button>
 
-      {/* Product Image */}
-      <div className="product-image-carousel">
-        <img
-            src={`https://aryafoods.net/aryafoodapp/file.php?file=${productdetail.upload_image}`}
-            alt={productdetail.title}
-            className="product-image"
-          />
-      </div>
+        {/* Title */}
+        <h4
+          style={{
+            margin: 0,
+            fontWeight: 600,
+            fontSize: 16,
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+          }}
+        >
+          {product.title}
+        </h4>
 
-      {/* Product Info */}
-      <div className="card_product_details">
-      <div className="product-info">
-        <div className="title-like-share">
-          <div className="product-name">{productdetail.title}</div>
-          <div className="icons">
-            <FaHeart className="icon" />
-            <FaShareAlt className="icon" />
+        {/* Right Icons (Cart / Heart) */}
+        <div
+          style={{
+            position: "absolute",
+            top: "50%",
+            right: 15,
+            transform: "translateY(-50%)",
+            display: "flex",
+            gap: 10,
+            alignItems: "center",
+          }}
+        >
+          {/* Cart Button */}
+          <div style={{ position: "relative" }}>
+            <button
+              onClick={() => navigate("/cartpage")}
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: "50%",
+                border: "none",
+                background: "#fff",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                boxShadow: "0 3px 8px rgba(0,0,0,0.12)",
+              }}
+            >
+              <i className="bi bi-cart3" style={{ fontSize: 15, color: "#87004f" }} />
+            </button>
+            {cartCount > 0 && (
+              <span
+                style={{
+                  position: "absolute",
+                  top: -5,
+                  right: -5,
+                  background: "#fff",
+                  color: "#87004f",
+                  fontSize: 10,
+                  fontWeight: 600,
+                  padding: "2px 6px",
+                  borderRadius: 20,
+                  minWidth: 16,
+                  textAlign: "center",
+                }}
+              >
+                {cartCount}
+              </span>
+            )}
           </div>
         </div>
-        <div className="product-unit">({productdetail.unit} g)</div>
-          {/* <span>🔥 {productdetail.kcal} Kcal</span> */}
-        {/* <span>⏱ {productdetail.time}</span> */}
-        
-        <div className="product-price-section">
-        <div className="product-original price">₹{productdetail.price}</div>
-        <div className="price-quantity">
-          <h2>Price: ₹{productdetail.price}</h2>
+      </div>
 
-          {added && (
-            <div className="quantity-controls-wrapper">
-              <div className="quantity-selector">
-                <button onClick={decreaseQty}>−</button>
-                <span>{quantity}</span>
-                <button onClick={increaseQty}>+</button>
-              </div>
-              <button className="cancel-order-btn" onClick={cancelOrder}>
-                Cancel
+
+      <div
+        style={{
+          background: theme.bg,
+          minHeight: "100vh",
+          padding: 12,
+        }}
+      >
+
+        {/* PRODUCT IMAGE */}
+        <div
+          style={{
+            background: "#fff",
+            borderRadius: 18,
+            padding: 16,
+            boxShadow: "0 6px 18px rgba(0,0,0,0.12)",
+            textAlign: "center",
+            marginBottom: 14,
+          }}
+        >
+          <img
+            src={`${ImgUrl}${product.upload_image}`}
+            alt={product.title}
+            style={{
+              maxHeight: 260,
+              objectFit: "contain",
+              width: "100%",
+            }}
+          />
+        </div>
+
+        {/* PRODUCT INFO */}
+        <div
+          style={{
+            background: "#fff",
+            borderRadius: 18,
+            padding: 16,
+            boxShadow: "0 6px 18px rgba(0,0,0,0.12)",
+          }}
+        >
+          <h5 style={{ fontWeight: 600 }}>{product.title}</h5>
+          <p style={{ fontSize: 13, color: "#777", marginBottom: 6 }}>
+            Sold by {product.vendor_name}
+          </p>
+
+          <div style={{ marginBottom: 10 }}>
+            <span
+              style={{
+                fontSize: 22,
+                fontWeight: 700,
+                color: theme.primary,
+              }}
+            >
+              ₹{product.price}
+            </span>
+          </div>
+
+          <p style={{ fontSize: 13 }}>Unit: {product.unit}</p>
+
+          {/* CART BUTTON */}
+          {qty === 0 ? (
+            <button
+              onClick={() => increaseQty(product.product_id)}
+              style={{
+                width: "100%",
+                padding: "10px 0",
+                borderRadius: 30,
+                border: "none",
+                background: theme.primary,
+                color: "#fff",
+                fontWeight: 600,
+              }}
+            >
+              Add to Cart
+            </button>
+          ) : (
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 14,
+                marginTop: 10,
+              }}
+            >
+              <button
+                onClick={() => decreaseQty(product.product_id)}
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: "50%",
+                  border: "none",
+                  background: theme.primary,
+                  color: "#fff",
+                  fontSize: 18,
+                }}
+              >
+                −
+              </button>
+
+              <span style={{ fontWeight: 600 }}>{qty}</span>
+
+              <button
+                onClick={() => increaseQty(product.product_id)}
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: "50%",
+                  border: "none",
+                  background: theme.primary,
+                  color: "#fff",
+                  fontSize: 18,
+                }}
+              >
+                +
               </button>
             </div>
           )}
-        </div>
-        </div>
-        <div className="product-meta">
-          
-          <span className="rating">Product Rating: <FaStar color="#FFD700" />  {productdetail.rate} (1.7k)</span>
+
+          {/* DESCRIPTION */}
+          <div style={{ marginTop: 16 }}>
+            <h6>Description</h6>
+            <p style={{ fontSize: 14, color: "#555" }}>
+              {product.description}
+            </p>
+          </div>
         </div>
 
-        <div className="product-description">
-          <h4>About Product</h4>
-          <p>{`Experience the goodness of ${productdetail.title}, packed with flavor and freshness. ${productdetail.description}`}</p>
-        </div>
+        <Footer />
       </div>
-      </div>
-
-      {/* Sticky Add to Order Button */}
-      {!added && (
-        <button
-          className="add-to-order-btn sticky"
-          onClick={() => setAdded(true)}
-        >
-          Add to Order
-        </button>
-      )}
     </div>
-    </>
   );
 };
 

@@ -54,7 +54,7 @@
   cursor: pointer;
   color: #ffffff;
   transition: 0.3s;
-  margin-right: 20px;
+  /* margin-right: 20px; */
 }
 
 .header-right .icon:hover {
@@ -230,8 +230,6 @@ body.sidebar-open {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-right: 10px;
-  margin-top: 10px;
 }
 
 .wallet {
