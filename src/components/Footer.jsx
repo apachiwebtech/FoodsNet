@@ -1,65 +1,76 @@
 import React, { useState, useEffect } from "react";
-import { FaHome, FaThLarge } from "react-icons/fa";
-import { FaHeart } from "react-icons/fa6";
+import { FaHome, FaThLarge, FaUser } from "react-icons/fa";
 import { useNavigate, useLocation } from "react-router-dom";
-import Loading from "../components/loading/LoadingCompo";
-import "./Footer.css";
 
 const Footer = () => {
   const [active, setActive] = useState(0);
-  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
 
   const menuItems = [
     { icon: <FaHome />, label: "Home", path: "/home" },
     { icon: <FaThLarge />, label: "Category", path: "/category" },
-    { icon: <FaHeart />, label: "Wishlist", path: "/wishlist" },
+    { icon: <FaUser />, label: "Profile", path: "/profile" },
   ];
 
-  // ✅ Sync active state with current route
+  // Sync active state with current route
   useEffect(() => {
     const currentIndex = menuItems.findIndex(
       (item) => item.path === location.pathname
     );
-    if (currentIndex !== -1) {
-      setActive(currentIndex);
-    }
+    if (currentIndex !== -1) setActive(currentIndex);
   }, [location.pathname]);
 
   const handleClick = (index) => {
     setActive(index);
-
-    if (
-      menuItems[index].label === "Caegory" ||
-      menuItems[index].label === "Hme" ||
-      menuItems[index].label === "Wishlist"
-    ) {
-      setTimeout(() => {
-        navigate(menuItems[index].path);
-      }, 100);
-    } else {
-      navigate(menuItems[index].path);
-    }
+    navigate(menuItems[index].path);
   };
 
   return (
-    <>
-    
-
-      {/* Footer with active icon */}
-      <div className="nav-bar">
-        {menuItems.map((item, index) => (
+    <div
+      className="d-flex justify-content-around align-items-center position-fixed bottom-0 w-100 shadow-sm"
+      style={{
+        backgroundColor: "#FFE9E1",
+        height: "60px",
+        borderTopLeftRadius: "15px",
+        borderTopRightRadius: "15px",
+        paddingBottom: "6px",
+        zIndex: 100,
+      }}
+    >
+      {menuItems.map((item, index) => {
+        const isActive = index === active;
+        return (
           <div
             key={index}
-            className={`nav-item ${active === index ? "active" : ""}`}
+            className="d-flex justify-content-center align-items-center"
             onClick={() => handleClick(index)}
+            style={{
+              cursor: "pointer",
+              position: "relative",
+              transition: "all 0.3s",
+            }}
           >
-            <div className="icon">{item.icon}</div>
+            <div
+              className="d-flex justify-content-center align-items-center"
+              style={{
+                width: "45px",
+                height: "45px",
+                borderRadius: "50%",
+                backgroundColor: isActive ? "#006a25" : "transparent",
+                color: isActive ? "#fff" : "#ff3b3b",
+                boxShadow: isActive ? "0 5px 15px rgba(0,0,0,0.3)" : "none",
+                fontSize: "22px",
+                transform: isActive ? "translateY(-10px)" : "translateY(0)",
+                transition: "all 0.3s ease-in-out",
+              }}
+            >
+              {item.icon}
+            </div>
           </div>
-        ))}
-      </div>
-    </>
+        );
+      })}
+    </div>
   );
 };
 

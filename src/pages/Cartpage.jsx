@@ -2,6 +2,9 @@ import React, { useEffect, useState } from "react";
 import { useCart } from "../components/context/CartContext";
 import { BaseUrl, ImgUrl } from "../baseURL";
 import { useNavigate } from "react-router-dom";
+import { FaArrowLeft } from "react-icons/fa";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const CartPage = () => {
   const navigate = useNavigate();
@@ -12,37 +15,33 @@ const CartPage = () => {
   const [loading, setLoading] = useState(true);
   const [clients, setClients] = useState([]);
 
-  const agent_id = localStorage.getItem("user_id"); // same as PHP session
+  const agent_id = localStorage.getItem("user_id");
 
   const [customer, setCustomer] = useState({
     name: "",
     email: "",
     mobile: "",
     address: "",
-    paymode: "", // 1 = Online, 0 = COD
+    paymode: "",
   });
 
-  const loadRazorpayScript = () => {
-    return new Promise((resolve) => {
-      if (window.Razorpay) {
-        resolve(true);
-        return;
-      }
+  /* ================= PAYMENT MODE HANDLER ================= */
+const handlePayMode = (mode) => {
+  setCustomer({ ...customer, paymode: mode });
+  if (mode === 0) toast.info("You selected COD");
+  if (mode === 1) toast.info("You selected Online Payment");
+};
+
+  /* ================= LOAD RAZORPAY ================= */
+  const loadRazorpayScript = () =>
+    new Promise((resolve) => {
+      if (window.Razorpay) return resolve(true);
       const script = document.createElement("script");
       script.src = "https://checkout.razorpay.com/v1/checkout.js";
       script.onload = () => resolve(true);
       script.onerror = () => resolve(false);
       document.body.appendChild(script);
     });
-  };
-
-
-  const theme = {
-    bg: "#ffe9e1",
-    primary: "#87004f",
-    light: "#fff0f5",
-    accent: "#ff69b4",
-  };
 
   /* ================= CART ITEMS ================= */
   useEffect(() => {
@@ -75,20 +74,18 @@ const CartPage = () => {
 
   /* ================= CLIENT DETAILS ================= */
   const onClientChange = (name) => {
-    if (name === "") {
-    setCustomer({
-      name: "",
-      email: "",
-      mobile: "",
-      address: "",
-      paymode: "",
-    });
-    return;
-  }
-  
-    setCustomer((p) => ({ ...p, name }));
+    if (!name) {
+      setCustomer({
+        name: "",
+        email: "",
+        mobile: "",
+        address: "",
+        paymode: "",
+      });
+      return;
+    }
 
-    if (!name) return;
+    setCustomer((p) => ({ ...p, name }));
 
     fetch(`${BaseUrl}/backend.php`, {
       method: "POST",
@@ -119,17 +116,11 @@ const CartPage = () => {
 
   /* ================= PLACE ORDER ================= */
   const placeOrder = async () => {
-    if (
-      !customer.name ||
-      !customer.mobile ||
-      !customer.address ||
-      customer.paymode === ""
-    ) {
-      alert("Please fill delivery details");
+    if (!customer.name || !customer.mobile || !customer.address || customer.paymode === "") {
+      toast.error("Please fill delivery details");
       return;
     }
 
-    // 1️⃣ Create order in backend
     const res = await fetch(`${BaseUrl}/backend.php`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -143,42 +134,37 @@ const CartPage = () => {
 
     const data = await res.json();
     if (data.status !== "success") {
-      alert("Failed to place order: " + data.message);
+      toast.error(data.message || "Order failed");
       return;
     }
 
-    // 2️⃣ COD
     if (customer.paymode === 0) {
-      alert("Order placed successfully (COD)");
+      toast.success("Order placed successfully (COD)");
       clearCart();
-      navigate("/");
+      setTimeout(() => navigate("/payment-success"), 1500);
       return;
     }
 
-    // 3. Load Razorpay script
     const loaded = await loadRazorpayScript();
     if (!loaded) {
-      alert("Razorpay SDK failed to load. Are you online?");
+      toast.error("Razorpay failed to load");
       return;
     }
 
-
-    // 3️⃣ Online Payment (Razorpay)
     const options = {
-      key: "rzp_test_YOUR_KEY_HERE", // Replace with your Razorpay Key from PHP config
+      key: "rzp_live_Rhs4osejOitr7c",
       amount: grandTotal * 100,
       currency: "INR",
       name: customer.name,
       description: `Order #${data.order_no}`,
-      order_id: data.razorpayOrderId, // from backend
+      order_id: data.razorpayOrderId,
       prefill: {
         name: customer.name,
         email: customer.email,
         contact: customer.mobile,
       },
-      handler: async function (response) {
-        // 4️⃣ Verify payment
-        const verify = await fetch(`${BaseUrl}/verify_payment.php`, {
+      handler: async (response) => {
+        const verify = await fetch(`${BaseUrl}/backend.php  `, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -190,98 +176,81 @@ const CartPage = () => {
         });
         const result = await verify.json();
         if (result.status === "success") {
-          alert("Payment successful & order confirmed!");
+          toast.success("Payment successful");
           clearCart();
-          navigate("/");
+           setTimeout(() => navigate("/payment-success", { state: { order_no: data.order_no, amount: grandTotal } }), 1500);
         } else {
-          alert("Payment verification failed!");
+          toast.error("Payment verification failed");
         }
       },
-      theme: { color: theme.primary },
+      theme: { color: "#ff3b3b"},
     };
 
-    const rzp = new window.Razorpay(options);
-    rzp.open();
+    new window.Razorpay(options).open();
   };
 
-  if (loading)
-    return (
-      <p style={{ textAlign: "center", marginTop: 60, color: theme.primary }}>
-        Loading cart...
-      </p>
-    );
+  if (loading) return <p className="text-center mt-5">Loading cart...</p>;
 
   return (
+    <div style={{ background: "#f8f9fa", minHeight: "100vh" }}>
+      <ToastContainer
+        position="top-center"
+        autoClose={3000}
+        hideProgressBar={false}
+        newestOnTop
+        closeOnClick
+        draggable
+        pauseOnHover
+        theme="colored"
+      />
 
-    <div style={{ background: "#FFE9E1" }}>
+      {/* ================= HEADER ================= */}
       <div
         className="position-fixed text-center"
         style={{
           top: 0,
           left: 0,
           right: 0,
-          background: "linear-gradient(135deg,#87004f,#b10065)",
-          padding: "25px 0",
-          color: "#fff",
-          borderBottomLeftRadius: 30,
-          borderBottomRightRadius: 30,
+          background: "linear-gradient(135deg, #c7edd4, #f0bfbf)",
+          padding: "26px 0",
+          borderBottomLeftRadius: 22,
+          borderBottomRightRadius: 22,
           zIndex: 1000,
         }}
       >
-        {/* Back Button */}
         <button
           onClick={() => navigate(-1)}
           style={{
             position: "absolute",
+            left: 16,
             top: "50%",
-            left: 15,
             transform: "translateY(-50%)",
             width: 36,
             height: 36,
             borderRadius: "50%",
-            border: "none",
             background: "#fff",
-            color: "#87004f",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            cursor: "pointer",
-            boxShadow: "0 3px 8px rgba(0,0,0,0.12)",
+            color: "#ff3b3b",
+            border: "none",
           }}
         >
-          ←
+          <FaArrowLeft />
         </button>
-
-        {/* Title */}
-        <h4
-          style={{
-            margin: 0,
-            fontWeight: 600,
-            fontSize: 16,
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-          }}
-        >
-          Shopping Cart
-        </h4>
+        <h4 className="m-0 fw-bold">Shopping Cart</h4>
       </div>
 
-
-      <div style={{ background: theme.bg, minHeight: "100vh", padding: 12, paddingTop: 85 }}>
-
-        {items.length > 0 ? (
+      <div className="container" style={{ paddingTop: 95, paddingBottom: 80 }}>
+        {items.length ? (
           <>
-            {/* ITEMS */}
+            {/* ================= CART ITEMS ================= */}
             {items.map((p) => (
               <div
                 key={p.product_id}
+                className="mb-3"
                 style={{
                   background: "#fff",
                   borderRadius: 14,
                   padding: 10,
-                  marginBottom: 12,
-                  boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+                  boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
                   display: "flex",
                   gap: 10,
                 }}
@@ -293,53 +262,37 @@ const CartPage = () => {
                     width: 80,
                     height: 80,
                     objectFit: "contain",
-                    background: theme.light,
+                    background: "#fff5f5",
                     borderRadius: 12,
                     padding: 6,
                   }}
                 />
 
                 <div style={{ flex: 1 }}>
-                  <h6 style={{ margin: "0 0 4px", fontSize: 14 }}>{p.title}</h6>
-                  <p style={{ fontSize: 12, margin: 0 }}>₹{p.price}</p>
+                  <h6 className="mb-1">{p.title}</h6>
+                  <small>₹{p.price}</small>
 
-                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                    <button
-                      className="btn btn-outline-secondary btn-sm"
-                      onClick={() => decreaseQty(p.product_id)}
-                    >
-                      −
-                    </button>
-                    <span style={{ fontWeight: 600 }}>
-                      {quantities[p.product_id]}
-                    </span>
-                    <button
-                      className="btn btn-outline-secondary btn-sm"
-                      onClick={() => increaseQty(p.product_id)}
-                    >
-                      +
-                    </button>
+                  <div className="d-flex align-items-center gap-2 mt-1">
+                    <button className="btn btn-sm btn-outline-danger" onClick={() => {decreaseQty(p.product_id); toast.info("Quantity decreased")}}>−</button>
+                    <strong>{quantities[p.product_id]}</strong>
+                    <button className="btn btn-sm btn-outline-danger" onClick={() => {increaseQty(p.product_id); toast.info("Quantity increased")}}>+</button>
                   </div>
                 </div>
 
-                <div style={{ textAlign: "right" }}>
-                  <p style={{ fontWeight: 600 }}>
-                    ₹{p.price * quantities[p.product_id]}
-                  </p>
-                  <button
-                    className="btn btn-outline-danger btn-sm"
-                    onClick={() => removeFromCart(p.product_id)}
-                  >
+                <div className="text-end">
+                  <strong>₹{p.price * quantities[p.product_id]}</strong>
+                  <br />
+                  <button className="btn btn-sm btn-outline-danger mt-1" onClick={() => {removeFromCart(p.product_id); toast.info("Item removed from cart")}}>
                     Remove
                   </button>
                 </div>
               </div>
             ))}
 
-            {/* TOTAL */}
+            {/* ================= TOTAL ================= */}
             <div
               style={{
-                background: theme.light,
+                background: "#fff5f5",
                 padding: 12,
                 borderRadius: 12,
                 fontWeight: 600,
@@ -352,7 +305,7 @@ const CartPage = () => {
               <span>₹{grandTotal}</span>
             </div>
 
-            {/* CHECKOUT */}
+            {/* ================= CHECKOUT DETAILS ================= */}
             <div
               style={{
                 background: "#fff",
@@ -361,7 +314,9 @@ const CartPage = () => {
                 boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
               }}
             >
-              <h6 style={{ color: theme.primary }}>Delivery Details</h6>
+              <h6 style={{ color: "#ff3b3b", fontWeight: 600 }}>
+                Delivery Details
+              </h6>
 
               <select
                 className="form-control mb-2"
@@ -370,88 +325,55 @@ const CartPage = () => {
               >
                 <option value="">Select Customer</option>
                 {clients.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
+                  <option key={c} value={c}>{c}</option>
                 ))}
               </select>
 
-              <input
-                className="form-control mb-2"
-                value={customer.email}
-                placeholder="Customer Email"
-                readOnly
-              />
-
-              <input
-                className="form-control mb-2"
-                value={customer.mobile}
-                placeholder="Mobile Number"
-                readOnly
-              />
-
-              <textarea
-                className="form-control mb-3"
-                rows="3"
-                value={customer.address}
-                placeholder="Full Address"
-                readOnly
-              />
+              <input className="form-control mb-2" value={customer.email} readOnly />
+              <input className="form-control mb-2" value={customer.mobile} readOnly />
+              <textarea className="form-control mb-3" rows="3" value={customer.address} readOnly />
 
               <div className="mb-3">
-                <input
-                  type="radio"
-                  name="paymode"
-                  onChange={() => setCustomer({ ...customer, paymode: 1 })}
-                />{" "}
-                Online Payment &nbsp;&nbsp;
-                <input
-                  type="radio"
-                  name="paymode"
-                  onChange={() => setCustomer({ ...customer, paymode: 0 })}
-                />{" "}
-                COD
-              </div>
+  <label className="me-3">
+    <input
+      type="radio"
+      name="paymode"
+      checked={customer.paymode === 1}
+      onChange={() => handlePayMode(1)}
+    /> Online
+  </label>
+  <label>
+    <input
+      type="radio"
+      name="paymode"
+      checked={customer.paymode === 0}
+      onChange={() => handlePayMode(0)}
+    /> COD
+  </label>
+</div>
+
 
               <button
                 className="btn w-100"
-                style={{
-                  background: theme.primary,
-                  color: "#fff",
-                  fontWeight: 600,
-                }}
+                style={{ background: "#ff3b3b", color: "#fff", fontWeight: 600 }}
                 onClick={placeOrder}
               >
                 Place Order
               </button>
-            </div></>
+            </div>
+          </>
         ) : (
-          /* EMPTY CART MESSAGE */
-          <div
-            style={{
-              background: "#fff",
-              borderRadius: 14,
-              padding: 30,
-              textAlign: "center",
-              marginTop: 60,
-              boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-            }}
-          >
-            <h5 style={{ color: theme.primary }}>🛒 Your cart is empty</h5>
-            <p style={{ fontSize: 14, marginBottom: 15 }}>
-              Looks like you haven’t added anything yet
-            </p>
+          <div className="text-center mt-5 bg-white p-4 rounded shadow-sm">
+            <h5 style={{ color: "#ff3b3b" }}>🛒 Cart is empty</h5>
             <button
-              className="btn"
-              style={{ background: theme.primary, color: "#fff" }}
+              className="btn mt-3"
+              style={{ background: "#ff3b3b", color: "#fff" }}
               onClick={() => navigate("/")}
             >
               Continue Shopping
             </button>
           </div>
         )}
-
-
       </div>
     </div>
   );

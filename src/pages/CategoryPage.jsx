@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from "react";
-import "./pagesCss/CategoryPage.css";
-
 import Footer from "../components/Footer";
-import { FaHeart, FaSearch, FaHome, FaTh, FaArrowLeft } from "react-icons/fa";
+import { FaSearch, FaArrowLeft } from "react-icons/fa";
 import { useCart } from "../components/context/CartContext";
 import { useNavigate } from "react-router-dom";
 import { BaseUrl, ImgUrl } from "../baseURL";
@@ -13,10 +11,12 @@ const CategoryPage = () => {
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState("");
 
-  const { quantities, increaseQty, decreaseQty, showCartButton, isCartButtonSmall } = useCart();
+  const { quantities, increaseQty, decreaseQty } = useCart();
   const navigate = useNavigate();
 
+  /* FETCH CATEGORIES */
   useEffect(() => {
     const fetchCategories = async () => {
       try {
@@ -26,200 +26,234 @@ const CategoryPage = () => {
           body: JSON.stringify({ fetchCategories: true }),
         });
         const data = await res.json();
-        if (data.status === "success") setCategories(data.categories);
-        if (data.categories.length > 0) {
+        if (data.status === "success") {
+          setCategories(data.categories);
           setSelectedCategory(data.categories[0]);
         }
       } catch (err) {
-        console.error("Category fetch error:", err);
+        console.error(err);
       }
     };
     fetchCategories();
   }, []);
 
+  /* FETCH PRODUCTS */
   useEffect(() => {
+    if (!selectedCategory) return;
+    setLoading(true);
+
     const fetchProducts = async () => {
-      if (!selectedCategory) return;
-      setLoading(true);
       try {
         const res = await fetch(`${BaseUrl}/backend.php`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ fetchProducts: true, category_id: selectedCategory.category_id }),
+          body: JSON.stringify({
+            fetchProducts: true,
+            category_id: selectedCategory.category_id,
+          }),
         });
         const data = await res.json();
-        if (data.status === "success") setProducts(data.products);
-        else setProducts([]);
+        setProducts(data.status === "success" ? data.products : []);
       } catch (err) {
-        console.error("Product fetch error:", err);
         setProducts([]);
       } finally {
         setLoading(false);
       }
     };
+
     fetchProducts();
   }, [selectedCategory]);
 
- const goToProduct = (product) => {
-  navigate(`/product/${product.product_id}`);
-};
-
+  const goToProduct = (product) => {
+    navigate(`/product/${product.product_id}`);
+  };
 
   return (
-    <div className="category-container pb-5">
+    <div className="container-fluid p-0" style={{ background: "#f8f9fa", minHeight: "120vh" }}>
+
+      {/* HEADER */}
       <div
-  className="position-relative text-center mb-3"
-  style={{
-    background: "linear-gradient(135deg,#87004f,#b10065)",
-    padding: "25px 0",
-    color: "#fff",
-    borderBottomLeftRadius: 30,
-    borderBottomRightRadius: 30,
-  }}
->
-  {/* Optional Back Button */}
-  
-  <button
-    className="position-absolute top-0 start-0 m-3"
-    onClick={() => window.history.back()}
-    style={{
-      width: 36,
-      height: 36,
-      borderRadius: "50%",
-      border: "none",
-      background: "#fff",
-      color: "#87004f",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      cursor: "pointer",
-      boxShadow: "0 3px 8px rgba(0,0,0,0.12)",
-    }}
-  >
-    <FaArrowLeft />
-  </button> 
- 
- <h4
-          style={{
-            margin: 0,
-            fontWeight: 600,
-            fontSize: 16,
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-          }}
-        >
-         All Categories
-        </h4>
-</div>
+        className="px-3 pt-3 pb-3 bg-white"
+        style={{ borderBottomLeftRadius: 20, borderBottomRightRadius: 20, background: "linear-gradient(135deg, #c7edd4, #f0bfbf)", }}
+      >
+        <div className="d-flex align-items-center position-relative mb-2">
+          {/* Back Button */}
+          <button
+            onClick={() => navigate(-1)}
+            className="btn btn-light rounded-circle d-flex justify-content-center align-items-center position-absolute start-0"
+            style={{ width: 36, height: 36, border: "1px solid #eee", padding: 0,color: "#ff3b3b" }}
+          >
+            <FaArrowLeft size={16} />
+          </button>
 
-
-
-
-      {/* CONTENT */}
-      <div className="category-content">
-        {/* LEFT CATEGORY LIST */}
-        <div className="category-list">
-          {categories.map((cat) => (
-            <div
-              key={cat.category_id}
-              className={`category-item ${selectedCategory?.category_id === cat.category_id ? "active" : ""}`}
-              onClick={() => setSelectedCategory(cat)}
-            >
-              {cat.upload_image && <img src={`${ImgUrl}${cat.upload_image}`} alt={cat.category} />}
-              <span>{cat.category}</span>
-            </div>
-          ))}
+          {/* Title */}
+          <h4 className="mb-0 fw-semibold text-dark mx-auto text-center">
+            All Categories
+          </h4>
         </div>
 
-        {/* RIGHT PRODUCT PANEL */}
-        <div className="product-panel">
-          {selectedCategory ? (
-            <>
-              <h3 className="">{selectedCategory.category}</h3>
-              {loading ? (
-                <p className="text-center text-muted">Loading products...</p>
-              ) : products.length === 0 ? (
-                <p className="text-center text-muted">Products coming soon!</p>
-              ) : (
-                <div className="row g-3 pt-0">
-                  {products.map((product) => {
-                    const qty = quantities[product.product_id] || 0;
-                    return (
-                      <div key={product.product_id} className="col-6 col-md-6">
-                        <div className="card shadow-sm">
-                          <img
-                            src={`${ImgUrl}${product.upload_image}`}
-                            className="card-img-top mt-1"
-                            alt={product.title}
-                            style={{ cursor: "pointer", objectFit: "contain", height: "80px" }}
+      </div>
+
+      {/* BODY */}
+      <div className="row g-0 mt-2" style={{paddingBottom:"5rem"}}>
+
+        {/* LEFT CATEGORY LIST (HOMEPAGE COLORS) */}
+        <div className="col-3 border-end overflow-auto">
+          {categories.map((cat) => {
+            const isActive =
+              selectedCategory?.category_id === cat.category_id;
+
+            return (
+              <div
+                key={cat.category_id}
+                onClick={() => setSelectedCategory(cat)}
+                className="text-center p-2"
+                style={{
+                  cursor: "pointer",
+                  borderRadius: 12,
+                  margin: 6,
+                  background: isActive ? "#ffe9e1" : "transparent",
+                  boxShadow: isActive
+                    ? "0 4px 10px rgba(135,0,79,0.15)"
+                    : "none",
+                  border: isActive ? "1px solid #f3c6d3" : "1px solid transparent",
+                }}
+              >
+                <img
+                  src={`${ImgUrl}${cat.upload_image}`}
+                  alt={cat.category}
+                  style={{ width: 45, height: 40, objectFit: "contain" }}
+                />
+                <div
+                  style={{
+                    fontSize: 12,
+                    fontWeight: 600,
+                    color: isActive ? "#87004f" : "#666",
+                  }}
+                >
+                  {cat.category}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* RIGHT PRODUCTS */}
+        <div className="col-9 overflow-auto p-2">
+
+          <h6 className="fw-semibold mb-2" style={{ color: "#87004f" }}>
+            {selectedCategory?.category}
+          </h6>
+          {/* SEARCH BAR */}
+          <div
+            className="input-group mb-2"
+            style={{
+              borderRadius: 10,
+              overflow: "hidden",
+              border: "1px solid #ddd",
+            }}
+          >
+            <span className="input-group-text bg-white border-0 text-muted">
+              <FaSearch />
+            </span>
+
+            <input
+              type="text"
+              className="form-control border-0"
+              placeholder="Search products"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              style={{
+                outline: "none",
+                boxShadow: "none",
+                fontSize: 14,
+              }}
+            />
+
+            {searchTerm && (
+              <span
+                className="input-group-text bg-white border-0 text-muted"
+                style={{ cursor: "pointer" }}
+                onClick={() => setSearchTerm("")}
+              >
+                ✖
+              </span>
+            )}
+          </div>
+          {loading ? (
+            <p className="text-center text-muted">Loading...</p>
+          ) : (
+            <div className="row g-2">
+              {products
+                .filter((p) =>
+                  p.title.toLowerCase().includes(searchTerm.toLowerCase())
+                )
+                .map((product) => {
+                  const qty = quantities[product.product_id] || 0;
+                  return (
+                    <div key={product.product_id} className="col-6">
+                      <div className="card shadow-sm h-100">
+                        <img
+                          src={`${ImgUrl}${product.upload_image}`}
+                          alt={product.title}
+                          className="mx-auto mt-2"
+                          style={{
+                            height: 80,
+                            objectFit: "contain",
+                            cursor: "pointer",
+                          }}
+                          onClick={() => goToProduct(product)}
+                        />
+
+                        <div className="card-body p-2 text-center">
+                          <h6
+                            className="mb-1"
+                            style={{ fontSize: 13, cursor: "pointer" }}
                             onClick={() => goToProduct(product)}
-                          />
-                          <div className="card-body text-center p-1">
-                            <h6
-                              className="card-title"
-                              style={{ cursor: "pointer" }}
-                              onClick={() => goToProduct(product)}
-                            >
-                              {product.title}
-                            </h6>
-                            <p className="text-muted mb-0" style={{ fontSize: "0.8rem" }}>
-                              {product.vendor_name}
-                            </p>
-                            <div className="mb-2">
-                              <span className="fw-bold me-2">₹{product.price}</span>
-                            </div>
+                          >
+                            {product.title}
+                          </h6>
 
-                            {qty === 0 ? (
-                              <div className="addcart w-100">
-                                <button
-                                  className="addcartbutton"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    increaseQty(product.product_id);
-                                  }}
-                                >
-                                  Add +
-                                </button>
-                              </div>
-                            ) : (
-                              <div className="addcart quantity-controls w-100">
-                                <div
-                                  className="qty-btn-leftS"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    decreaseQty(product.product_id);
-                                  }}
-                                >
-                                  −
-                                </div>
-                                <span className="qty-value">{qty}</span>
-                                <div
-                                  className="qty-btn-rightS"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    increaseQty(product.product_id);
-                                  }}
-                                >
-                                  +
-                                </div>
-                              </div>
-                            )}
-
-
+                          <div className="text-muted" style={{ fontSize: 11 }}>
+                            {product.vendor_name}
                           </div>
+
+                          <div className="fw-bold mt-1">
+                            ₹{product.price}
+                          </div>
+
+                          {qty === 0 ? (
+                            <button
+                              className="btn btn-sm btn-outline-danger w-100 mt-2"
+                              onClick={() => increaseQty(product.product_id)}
+                            >
+                              Add +
+                            </button>
+                          ) : (
+                            <div className="d-flex justify-content-between align-items-center mt-2">
+                              <button
+                                className="btn btn-sm btn-outline-danger"
+                                onClick={() => decreaseQty(product.product_id)}
+                              >
+                                −
+                              </button>
+                              <span className="fw-bold">{qty}</span>
+                              <button
+                                className="btn btn-sm btn-outline-danger"
+                                onClick={() => increaseQty(product.product_id)}
+                              >
+                                +
+                              </button>
+                            </div>
+                          )}
                         </div>
                       </div>
-                    );
-                  })}
-                </div>
-              )}
-            </>
-          ) : (
-            <p className="text-center text-muted">Select a category to see products</p>
+                    </div>
+                  );
+                })}
+            </div>
           )}
         </div>
-
       </div>
 
       <FloatingCartButton />

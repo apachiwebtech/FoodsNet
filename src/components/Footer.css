@@ -1,105 +1,44 @@
 .nav-bar {
-  position: sticky;
+  position: fixed;
   bottom: 0;
-  width: 100%;
-  height: 45px;
-  background:  #FFE9E1;
+  left: 0;
+  right: 0;
+  height: 55px;
   border-radius: 15px 15px 0 0;
   display: flex;
   justify-content: space-around;
-  align-items: flex-end;
+  align-items: center;
+  background: #FFE9E1; /* light pink background */
+  box-shadow: 0 -3px 12px rgba(0, 0, 0, 0.15);
   padding-bottom: 6px;
-  box-shadow: 0 -3px 12px rgba(0, 0, 0, 0.3);
-  overflow: visible; }
-
-
+  z-index: 100;
+}
 
 .nav-item {
   position: relative;
   width: 25%;
   text-align: center;
   font-size: 22px;
-  color: #777;
+  color: #ff3b3b; /* default red text for inactive */
   transition: all 0.3s ease-in-out;
+  cursor: pointer;
 }
 
 .nav-item .icon {
   font-size: 22px;
-  color: #87004F;
-  transition: all 0.4s ease;
   display: inline-flex;
   justify-content: center;
   align-items: center;
   width: 45px;
   height: 45px;
+  transition: all 0.3s ease;
 }
 
 /* Active bubble */
 .nav-item.active .icon {
-  transform: translateY(-18px);
-  background: #87004F;
+  transform: translateY(-10px);
+  background: #87004F; /* dark red */
   border-radius: 50%;
   color: #fff;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
-}
-
-
-.loader-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(252, 222, 222, 0.9); /* smooth white background */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-  animation: fadeIn 0.3s ease-in-out;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-
-.active-top {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-top: 15px;
-  font-size: 20px;
-  color: #333;
-}
-
-.active-top .active-icon {
-  font-size: 40px;
-  color: #007bff; /* highlight active */
-  margin-bottom: 5px;
-}
-
-.nav-bar {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 50px;border-radius: 10px 10px 0px 0px;
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  background: #ffddd1;
-  border-top: 1px solid #FFE9E1;
-}
-
-.nav-item {
-  cursor: pointer;
-  padding: 10px;
-  font-size: 24px;
-  color: #777;
-  transition: 0.3s;
-}
-
-.nav-item.active {
-  color: #007bff;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
 }

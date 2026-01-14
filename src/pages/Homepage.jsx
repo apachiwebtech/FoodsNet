@@ -1,58 +1,26 @@
-import React, { useEffect, useState, useRef } from "react";
-import "./pagesCss/Homepage.css";
-import "../components/card/ProductCard.css";
-import { useNavigate, useLocation } from "react-router-dom";
-import Footer from "../components/Footer";
-import { useCart } from "../components/context/CartContext";
-import { BaseUrl, ImgUrl } from "../baseURL.jsx";
-import "./pagesCss/Header.css";
-import { FaWallet, FaUser, FaSearch } from "react-icons/fa";
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { FaUser, FaSearch, FaShoppingCart } from "react-icons/fa";
 import Slider from "react-slick";
-import Profile from "../pages/Profile";
-import offer from "../components/assets/images.jpg";
-import allImg from "../components/assets/cart.png";
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
+import { useCart } from "../components/context/CartContext";
+import Footer from "../components/Footer";
 import FloatingCartButton from "./FloatingCartButton.jsx";
+import { BaseUrl, ImgUrl } from "../baseURL.jsx";
+import logo from "../components/assets/Aarya_Foods_Logo_02.png";
 
 const Homepage = () => {
   const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState("");
-
   const [vendors, setVendors] = useState([]);
-  const [selectedVendor, setSelectedVendor] = useState("");
-
   const [menus, setMenus] = useState([]);
+  const [selectedVendor, setSelectedVendor] = useState("");
   const [activeMenu, setActiveMenu] = useState("All");
-
-  const [isClosing, setIsClosing] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [loading, setLoading] = useState(true);
 
   const navigate = useNavigate();
-  const location = useLocation();
+  const { quantities, increaseQty, decreaseQty } = useCart();
 
-  const menuRef = useRef(null);
-  const indicatorRef = useRef(null);
-
-  const {
-    quantities,
-    increaseQty,
-    decreaseQty,
-    showCartButton,
-    isCartButtonSmall,
-    cartCount,
-  } = useCart();
-
-  /* =======================
-     FRONTEND SEARCH FILTER
-  ======================= */
-  const filteredProducts = products.filter((product) =>
-    product.title.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-
-  /* =======================
-     FETCH PRODUCTS (SINGLE SOURCE)
-  ======================= */
+  /* ================= FETCH PRODUCTS ================= */
   const fetchProducts = async (vendor_id = "", category_id = "") => {
     setLoading(true);
     try {
@@ -65,473 +33,325 @@ const Homepage = () => {
           category_id: category_id || null,
         }),
       });
-
       const data = await res.json();
-      if (data.status === "success") {
-        setProducts(data.products);
-      } else {
-        setProducts([]);
-      }
+      setProducts(data.status === "success" ? data.products : []);
     } catch (err) {
-      console.error("Error fetching products:", err);
       setProducts([]);
     } finally {
       setLoading(false);
     }
   };
 
-  /* =======================
-     INITIAL PRODUCT LOAD
-  ======================= */
+  /* ================= FETCH VENDORS ================= */
   useEffect(() => {
-    if (!menus.length) return;
-
-    const activeCategoryId =
-      menus.find((m) => m.label === activeMenu)?.id || "";
-
-    fetchProducts(selectedVendor, activeCategoryId);
-  }, [activeMenu, selectedVendor, menus]);
-
-
-  /* =======================
-     FETCH VENDORS
-  ======================= */
-  useEffect(() => {
-    const fetchVendors = async () => {
-      try {
-        const res = await fetch(`${BaseUrl}/backend.php`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ fetchVendors: true }),
-        });
-
-        const data = await res.json();
-        if (data.status === "success") {
-          setVendors(data.vendors);
-        }
-      } catch (err) {
-        console.error("Vendor fetch error:", err);
-      }
-    };
-
-    fetchVendors();
+    fetch(`${BaseUrl}/backend.php`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fetchVendors: true }),
+    })
+      .then((r) => r.json())
+      .then((d) => d.status === "success" && setVendors(d.vendors));
   }, []);
 
-  /* =======================
-     FETCH CATEGORIES
-  ======================= */
-  // useEffect(() => {
-  //   const fetchCategories = async () => {
-  //     try {
-  //       const res = await fetch(`${BaseUrl}/backend.php`, {
-  //         method: "POST",
-  //         headers: { "Content-Type": "application/json" },
-  //         body: JSON.stringify({ fetchCategories: true }),
-  //       });
-
-  //       const data = await res.json();
-  //       if (data.status === "success") {
-  //         const formattedMenus = [
-  //           { id: "", label: "All", img: allImg, size: 40 },
-  //           ...data.categories.map((cat) => ({
-  //             id: cat.id,
-  //             label: cat.category,
-  //             img: cat.upload_image
-  //               ? `${BaseUrl}/upload/category/${cat.upload_image}`
-  //               : allImg,
-  //             size: 40,
-  //           })),
-  //         ];
-  //         setMenus(formattedMenus);
-  //       }
-  //     } catch (err) {
-  //       console.error("Category fetch error:", err);
-  //     }
-  //   };
-
-  //   fetchCategories();
-  // }, []);
-
-
+  /* ================= FETCH CATEGORIES ================= */
   useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const res = await fetch(`${BaseUrl}/backend.php`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            fetchCategories: true,
-            vendor_id: selectedVendor || null,
-          }),
-        });
-
-        const data = await res.json();
-
-        if (data.status === "success") {
-          const formattedMenus = [
-            {
-              id: "",
-              label: "All",
-            },
-            ...data.categories.map((cat) => ({
-              id: cat.category_id,
-              label: `${cat.category} (${cat.product_count})`,
-              rawLabel: cat.category,
+    fetch(`${BaseUrl}/backend.php`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fetchCategories: true,
+        vendor_id: selectedVendor || null,
+      }),
+    })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.status === "success") {
+          setMenus([
+            { id: "", label: "All" },
+            ...d.categories.map((c) => ({
+              id: c.category_id,
+              label: c.category,
             })),
-          ];
-
-          setMenus(formattedMenus);
+          ]);
           setActiveMenu("All");
         }
-      } catch (err) {
-        console.error("Category fetch error:", err);
-      }
-    };
-
-    fetchCategories();
+      });
   }, [selectedVendor]);
 
-  /* =======================
-     MENU INDICATOR
-  ======================= */
-  // useEffect(() => {
-  //   if (!menuRef.current || !indicatorRef.current) return;
-
-  //   const activeIndex = menus.findIndex((m) => m.label === activeMenu);
-  //   const activeItem = menuRef.current.children[activeIndex];
-
-  //   if (activeItem) {
-  //     indicatorRef.current.style.width = `${activeItem.offsetWidth}px`;
-  //     indicatorRef.current.style.transform = `translateX(${activeItem.offsetLeft}px)`;
-  //   }
-  // }, [activeMenu, menus]);
-
+  /* ================= LOAD PRODUCTS ================= */
   useEffect(() => {
-    if (!menus.length) return;
-
-    const activeCategoryId =
-      menus.find((m) => m.label === activeMenu)?.id || "";
-
-    fetchProducts(selectedVendor, activeCategoryId);
+    const catId = menus.find((m) => m.label === activeMenu)?.id || "";
+    fetchProducts(selectedVendor, catId);
   }, [activeMenu, selectedVendor, menus]);
 
-
+  const filteredProducts = products.filter((p) =>
+    p.title.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   const sliderSettings = {
     dots: true,
     infinite: true,
-    speed: 600,
-    slidesToShow: 1,
-    slidesToScroll: 1,
     autoplay: true,
-    autoplaySpeed: 4000,
     arrows: false,
   };
 
-  const goToProduct = (product) => {
-    // navigate(`/productpage/${product.product_id}`, { state: product });
-    navigate(`/product/${product.product_id}`);
-
-  };
-
-  if (loading) return <p style={{ textAlign: "center" }}>Loading products...</p>;
 
   return (
-    <div className="homepage">
-      <div className="header1">
-
-        {/* TOP HEADER */}
-        <div className="header-top">
-          <div className="header-left">
-            <select
-              value={selectedVendor}
-              onChange={(e) => setSelectedVendor(e.target.value)}
-              className="form-select"
-              style={{ minWidth: "120px" }}
+    <div className="bg-light min-vh-100">
+      <div
+        className="bg-white shadow-sm sticky-top"
+        style={{ borderBottomLeftRadius: 20, borderBottomRightRadius: 20, background: "linear-gradient(135deg, #c7edd4, #f0bfbf)", }}
+      >
+        <div className="container py-3">
+          <div className="d-flex justify-content-between align-items-center ">
+            <img
+              src={logo}
+              alt="Logo"
+              className="img-fluid"
+              style={{ maxHeight: "40px", objectFit: "contain" }}
+            />
+            <button
+              className="btn btn-light"
+              style={{
+                width: 42,
+                height: 42,
+                borderRadius: "50%",
+                border: "1px solid #eee",
+                background: "#f3dbdb"
+              }}
+              onClick={() => navigate("/Profile")}
             >
-              <option value="">All Vendors</option>
-              {vendors.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.company_name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="header-right m-0">
-            {/* <div className="wallet">
-              <FaWallet style={{ fontSize: "24px", color: "#333" }} className="wallet-icon" />
-              <span>₹0</span>
-            </div> */}
-            <button className="user-btn" onClick={() => navigate("/Profile")}>
-              <FaUser style={{ fontSize: "24px", color: "#333" }} className="user-icon" />
+              <FaUser />
             </button>
           </div>
-        </div>
 
-        {/* SEARCH BAR */}
-        <div className="search-bar" style={{ position: "relative" }}>
-          <FaSearch style={{ fontSize: "24px", color: "#333" }} className="search-icon" />
-          <input
-            type="text"
-            placeholder="Search products..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-          {searchTerm && (
-            <span
-              onClick={() => setSearchTerm("")}
-              style={{
-                position: "absolute",
-                right: "10px",
-                top: "50%",
-                transform: "translateY(-50%)",
-                cursor: "pointer",
-                fontSize: "18px",
-                color: "#888",
-              }}
-            >
-              ×
+          {/* Search */}
+          <div
+            className="input-group mt-3"
+            style={{
+              borderRadius: 14,
+              overflow: "hidden",
+              boxShadow: "0 2px 6px rgba(0,0,0,0.08)",
+            }}
+          >
+            {/* Search Icon */}
+            <span className="input-group-text bg-white border-0">
+              <FaSearch />
             </span>
-          )}
-        </div>
 
-        {/* CATEGORY MENU */}
-        <div className="menu" ref={menuRef}>
-          {menus.map((menu) => (
-            <div
-              key={menu.id}
-              className={`menu-item ${activeMenu === menu.label ? "active" : ""}`}
-              onClick={() => {
-                setActiveMenu(menu.label);
-                // fetchProducts(selectedVendor, menu.id);
-              }}
-            >
-              <p>{menu.label}</p>
-            </div>
-          ))}
-          <div className="menu-indicator" ref={indicatorRef}></div>
-        </div>
+            {/* Input */}
+            <input
+              type="text"
+              className="form-control border-0"
+              placeholder="Search for products"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              style={{ fontSize: 15 }}
+            />
 
-        {/* OFFER SLIDER */}
-        <div className="offer-banner">
-          <Slider {...sliderSettings} style={{ width: "90%", marginTop: "20px" }}>
-            {[offer, offer, offer].map((img, i) => (
-              <div key={i} className="offer-cards">
-                <img src={img} alt="offer" />
-              </div>
-            ))}
-          </Slider>
+            {/* Clear Button */}
+            {searchTerm && (
+              <span
+                className="input-group-text bg-white border-0"
+                style={{
+                  cursor: "pointer",
+                  fontSize: 16,
+                  color: "#999",
+                }}
+                onClick={() => setSearchTerm("")}
+              >
+                ✖
+              </span>
+            )}
+          </div>
+
+
         </div>
       </div>
 
-      {/* BEST SELLERS */}
-      {/* <div className="Best-Seller-Section">
-        <h2 className="best-seller-title">Best Sellers</h2>
+      {/* Vendors Section */}
+      <div className="mt-3 container">
+        {/* Heading */}
+        <hr style={{ borderTop: "2px solid #ff3b3b", margin: "0 0 10px 0" }} />
 
-        {filteredProducts.length === 0 ? (
-          <div
+        {/* Vendors Buttons */}
+        <div
+          className="d-flex gap-2"
+          style={{
+            overflowX: "auto",
+            paddingBottom: 5,
+            scrollbarWidth: "none",
+          }}
+        >
+          {/* All Vendors Button */}
+          <button
+            onClick={() => {
+              setSelectedVendor("");
+              setActiveMenu("All");
+            }}
+            className="btn"
             style={{
-              textAlign: "center",
-              padding: "30px 10px",
-              fontSize: "16px",
-              color: "#ffffffff",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
+              whiteSpace: "nowrap",
+              borderRadius: 20,
+              padding: "6px 14px",
+              fontSize: 13,
+              fontWeight: 500,
+              background: selectedVendor === "" ? "#ff3b3b" : "#fff",
+              color: selectedVendor === "" ? "#fff" : "#ff3b3b",
+              border: "1px solid #ff3b3b",
+              boxShadow:
+                selectedVendor === "" ? "0 4px 10px rgba(255,59,59,0.35)" : "none",
+              transition: "all 0.2s ease",
             }}
           >
-            Empty cart / no products icon
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="50"
-              height="50"
-              fill="#ffffffff"
-              viewBox="0 0 24 24"
-              style={{ marginBottom: "10px" }}
-            >
-              <path d="M7 18c-1.104 0-2 .896-2 2s.896 2 2 2 2-.896 2-2-.896-2-2-2zm10 0c-1.104 0-2 .896-2 2s.896 2 2 2 2-.896 2-2-.896-2-2-2zM7.129 16l.879-2h7.764l1.676-4H6.588l.541-2H20V4H6.588l-1.5 5 1.041 3H18.65l-1.519 4H7.129z" />
-            </svg>
+            All Vendors
+          </button>
 
-            No products match your category.
-          </div>
+          {vendors.map((vendor) => {
+            const isActive = selectedVendor === vendor.id;
+            return (
+              <button
+                key={vendor.id}
+                onClick={() => {
+                  setSelectedVendor(vendor.id);
+                  setActiveMenu("All");
+                }}
+                className="btn"
+                style={{
+                  whiteSpace: "nowrap",
+                  borderRadius: 20,
+                  padding: "6px 14px",
+                  fontSize: 13,
+                  fontWeight: 500,
+                  background: isActive ? "#ff3b3b" : "#fff",
+                  color: isActive ? "#fff" : "#ff3b3b",
+                  border: "1px solid #ff3b3b",
+                  boxShadow: isActive
+                    ? "0 4px 10px rgba(255,59,59,0.35)"
+                    : "none",
+                  transition: "all 0.2s ease",
+                }}
+              >
+                {vendor.company_name}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Categories */}
+      <div className="mt-1 container">
+        {/* Heading */}
+        <hr
+          style={{
+            borderTop: "2px solid #ff3b3b",
+            margin: "0 0 10px 0",
+          }}
+        />
+
+        {/* Categories Buttons */}
+        <div
+          className="d-flex gap-2"
+          style={{
+            overflowX: "auto",
+            paddingBottom: 5,
+            scrollbarWidth: "none",
+          }}
+        >
+          {menus.map((menu) => {
+            const isActive = activeMenu === menu.label;
+
+            return (
+              <button
+                key={menu.id}
+                onClick={() => setActiveMenu(menu.label)}
+                className="btn"
+                style={{
+                  whiteSpace: "nowrap",
+                  borderRadius: 20,
+                  padding: "6px 14px",
+                  fontSize: 13,
+                  fontWeight: 500,
+                  background: isActive ? "#ff3b3b" : "#fff",
+                  color: isActive ? "#fff" : "#ff3b3b",
+                  border: "1px solid #ff3b3b",
+                  boxShadow: isActive
+                    ? "0 4px 10px rgba(255,59,59,0.35)"
+                    : "none",
+                  transition: "all 0.2s ease",
+                }}
+              >
+                {menu.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+
+      {/* ===== PRODUCTS ===== */}
+      <div className="container mt-4 pb-5">
+        <h5 className="mb-3 fw-bold">Featured Products</h5>
+
+        {loading ? (
+          <p className="text-center">Loading...</p>
+        ) : filteredProducts.length === 0 ? (
+          <p className="text-center text-muted">No products found</p>
         ) : (
-          <div className="best-seller-products">
-            {filteredProducts.slice(0, 6).map((product) => {
-              const qty = quantities[product.product_id] || 0;
+          <div className="row g-2 pb-5">
+            {filteredProducts.map((p) => {
+              const qty = quantities[p.product_id] || 0;
               return (
-                <div key={product.product_id} className="product-card">
-                  <div
-                    className="product-image-container"
-                    onClick={() => goToProduct(product)}
-                  >
+                <div key={p.product_id} className="col-6 col-md-4 col-lg-3">
+                  <div className="card h-100 shadow-sm">
                     <img
-                      src={`${ImgUrl}${product.upload_image}`}
-                      alt={product.title}
-                      className="product-image"
+                      src={`${ImgUrl}${p.upload_image}`}
+                      className="card-img-top"
+                      style={{ height: 140, objectFit: "cover" }}
+                      alt={p.title}
+                      onClick={() => navigate(`/product/${p.product_id}`)}
                     />
-                  </div>
 
-                  {qty === 0 ? (
-                    <div className="add-to-carts">
-                      <button
-                        className="add-to-cart-buttons"
-                        onClick={() => increaseQty(product.product_id)}
-                      >
-                        Add
-                      </button>
+                    <div className="card-body p-2">
+                      <h6 className="mb-1">{p.title}</h6>
+                      <small className="text-muted">{p.vendor_name}</small>
+
+                      <div className="fw-bold mt-1">₹{p.price}</div>
+
+                      {qty === 0 ? (
+                        <button
+                          className="btn btn-sm btn-outline-danger w-100 mt-2"
+                          onClick={() => increaseQty(p.product_id)}
+                        >
+                          Add
+                        </button>
+                      ) : (
+                        <div className="d-flex justify-content-between align-items-center border rounded mt-2 px-2">
+                          <button
+                            className="btn btn-sm"
+                            onClick={() => decreaseQty(p.product_id)}
+                          >
+                            −
+                          </button>
+                          <strong>{qty}</strong>
+                          <button
+                            className="btn btn-sm"
+                            onClick={() => increaseQty(p.product_id)}
+                          >
+                            +
+                          </button>
+                        </div>
+                      )}
                     </div>
-                  ) : (
-                    <div className="add-to-cart quantity-controlss">
-                      <div
-                        className="qty-btn-left"
-                        onClick={() => decreaseQty(product.product_id)}
-                      >
-                        −
-                      </div>
-                      <span className="qty-value">{qty}</span>
-                      <div
-                        className="qty-btn-right"
-                        onClick={() => increaseQty(product.product_id)}
-                      >
-                        +
-                      </div>
-                    </div>
-                  )}
-
-                  <div
-                    className="product-offer-price"
-                    onClick={() => goToProduct(product)}
-                  >
-                    <div className="product-price">₹{product.price}</div>
-                  </div>
-
-                  <div
-                    className="product-weight"
-                    onClick={() => goToProduct(product)}
-                  >
-                    ({product.unit})
-                  </div>
-
-                  <div
-                    className="product-names"
-                    onClick={() => goToProduct(product)}
-                  >
-                    {product.title}
                   </div>
                 </div>
               );
             })}
           </div>
         )}
-      </div> */}
-
-      {/* FEATURED PRODUCTS */}
-      {/* <h2 style={{ marginTop: "15px" }}>Featured Products</h2> */}
-      <h2 >Featured Products</h2>
-      <div className="productcardList">
-        {filteredProducts.length === 0 ? (
-          <div
-            style={{
-              textAlign: "center",
-              padding: "30px 10px",
-              fontSize: "16px",
-              color: "#ffffffff",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            {/* Empty cart / no products icon */}
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="50"
-              height="50"
-              fill="#ffffffff"
-              viewBox="0 0 24 24"
-              style={{ marginBottom: "10px" }}
-            >
-              <path d="M7 18c-1.104 0-2 .896-2 2s.896 2 2 2 2-.896 2-2-.896-2-2-2zm10 0c-1.104 0-2 .896-2 2s.896 2 2 2 2-.896 2-2-.896-2-2-2zM7.129 16l.879-2h7.764l1.676-4H6.588l.541-2H20V4H6.588l-1.5 5 1.041 3H18.65l-1.519 4H7.129z" />
-            </svg>
-
-            No products match your category.
-          </div>
-        ) : (
-          filteredProducts.map((product) => {
-            const qty = quantities[product.product_id] || 0;
-            return (
-              <div key={product.product_id} className="cards">
-                <div
-                  className="image-container"
-                  onClick={() => goToProduct(product)}
-                >
-                  <img
-                    src={`${ImgUrl}${product.upload_image}`}
-                    alt={product.title}
-                    className="pImage"
-                  />
-                </div>
-
-                <div className="pnames" onClick={() => goToProduct(product)}>
-                  {product.title}
-                </div>
-                <p className="text-muted mb-1" style={{ fontSize: "0.8rem" }}>
-                  {product.vendor_name}
-                </p>
-                <div className="offer-price">
-                  <div className="price">
-                    ₹{product.price}
-                  </div>
-
-                </div>
-
-                {qty === 0 ? (
-                  <div className="addcart">
-                    <button
-                      className="addcartbutton"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        increaseQty(product.product_id);
-                      }}
-                    >
-                      Add +
-                    </button>
-                  </div>
-                ) : (
-                  <div className="addcart quantity-controls">
-                    <div
-                      className="qty-btn-leftS"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        decreaseQty(product.product_id);
-                      }}
-                    >
-                      −
-                    </div>
-                    <span className="qty-value">{qty}</span>
-                    <div
-                      className="qty-btn-rightS"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        increaseQty(product.product_id);
-                      }}
-                    >
-                      +
-                    </div>
-                  </div>
-                )}
-
-              </div>
-            );
-          })
-        )}
       </div>
 
       <FloatingCartButton />
-
-
       <Footer />
     </div>
   );

@@ -1,26 +1,29 @@
 import React, { useEffect, useState } from "react";
-import {
-  FaBell,
-  FaChevronRight,
-  FaSignOutAlt,
-} from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
+import {
+  FaUser,
+  FaBell,
+  FaSignOutAlt,
+  FaChevronRight,
+  FaKey,
+} from "react-icons/fa";
+import Footer from "../components/Footer.jsx";
+import FloatingCartButton from "./FloatingCartButton.jsx";
 import { BaseUrl } from "../baseURL.jsx";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import logo from "../components/assets/Aarya_Foods_Logo_02.png";
 
-const Profile = ({ onBack }) => {
+const ProfilePage = () => {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
-
   const user_id = localStorage.getItem("user_id");
 
   useEffect(() => {
     fetch(`${BaseUrl}/login.php`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "profile",
-        user_id: user_id,
-      }),
+      body: JSON.stringify({ action: "profile", user_id }),
     })
       .then((res) => res.json())
       .then((data) => {
@@ -29,130 +32,199 @@ const Profile = ({ onBack }) => {
       .catch(console.error);
   }, [user_id]);
 
+  /* LOGOUT CONFIRMATION */
   const handleLogout = () => {
-    localStorage.clear();
-    navigate("/");
+    toast.info(
+      <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+        <span>Are you sure you want to log out?</span>
+        <div style={{ display: "flex", gap: "10px", justifyContent: "flex-end" }}>
+          <button
+            onClick={() => toast.dismiss()}
+            style={{
+              padding: "6px 12px",
+              borderRadius: 6,
+              border: "none",
+              background: "#ccc",
+              cursor: "pointer",
+            }}
+          >
+            No
+          </button>
+          <button
+            onClick={() => {
+              toast.dismiss();
+              localStorage.clear();
+              navigate("/");
+            }}
+            style={{
+              padding: "6px 12px",
+              borderRadius: 6,
+              border: "none",
+              background: "#d32f2f",
+              color: "#fff",
+              cursor: "pointer",
+            }}
+          >
+            Yes
+          </button>
+        </div>
+      </div>,
+      { autoClose: false, closeOnClick: false, closeButton: false }
+    );
   };
 
   return (
-    <div
-      className="min-vh-100"
-      style={{
-        background: "linear-gradient(to bottom,#fcaeb4,#faf4f1 50%)",
-        fontFamily: "Inter, sans-serif",
-      }}
-    >
-      {/* Header */}
+    <div className="bg-light min-vh-100">
+      <ToastContainer
+        position="top-center"
+        autoClose={2000}
+        hideProgressBar={false}
+        newestOnTop
+        closeOnClick
+        draggable
+        pauseOnHover
+        theme="colored"
+      />
+
+      {/* Header & Profile Info */}
       <div
-        className="position-relative text-center"
+        className="container"
         style={{
-          background: "linear-gradient(135deg,#87004f,#b10065)",
-          padding: "40px 0 30px",
-          borderBottomLeftRadius: 30,
-          borderBottomRightRadius: 30,
+          borderBottomLeftRadius: 20,
+          borderBottomRightRadius: 20,
+          background: "linear-gradient(135deg, #c7edd4, #f0bfbf)",
+          padding: "20px 0",
         }}
       >
-        {/* Back */}
-        <button
-          className="position-absolute top-0 start-0 m-3"
-          onClick={() => navigate(-1)}
-          style={{
-            width: 36,
-            height: 36,
-            borderRadius: "50%",
-            border: "none",
-            background: "#fff",
-            boxShadow: "0 3px 8px rgba(0,0,0,0.12)",
-            cursor: "pointer",
-          }}
-        >
-         <i className="bi bi-arrow-left"></i>
-        </button>
-
-        {/* Avatar */}
-        <div
-          className="mx-auto mb-2 d-flex align-items-center justify-content-center shadow"
-          style={{
-            width: 90,
-            height: 90,
-            borderRadius: "50%",
-            background: "#fff",
-            fontSize: 36,
-          }}
-        >
-          👤
-        </div>
-
-        <h5 className="fw-bold text-white mb-1">
-          {user ? `${user.firstname} ${user.lastname}` : "Loading..."}
-        </h5>
-        <p className="text-white-50 mb-0">
-          {user ? user.mobile : ""}
-        </p>
-      </div>
-
-      {/* Info Card */}
-      <div className="container mt-4">
-        <div className="card border-0 shadow rounded-4">
-          <div className="card-body">
-
-            {/* Orders */}
-            <div
-              className="d-flex align-items-center py-3 border-bottom"
-              style={{ cursor: "pointer" }}
-              onClick={() => navigate("/orderlist")}
-            >
-              <div
-                className="d-flex align-items-center justify-content-center me-3 shadow"
-                style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: "50%",
-                  background: "#fff",
-                  color: "#87004f",
-                }}
-              >
-                <FaBell />
-              </div>
-
-              <span className="flex-grow-1 fw-medium">
-                Orders
-              </span>
-
-              <FaChevronRight className="text-muted" />
-            </div>
-
-            {/* Logout */}
-            <div
-              className="d-flex align-items-center py-3"
-              style={{ cursor: "pointer" }}
-              onClick={handleLogout}
-            >
-              <div
-                className="d-flex align-items-center justify-content-center me-3 shadow"
-                style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: "50%",
-                  background: "#fff",
-                  color: "#d32f2f",
-                }}
-              >
-                <FaSignOutAlt />
-              </div>
-
-              <span className="flex-grow-1 fw-medium text-danger">
-                Log Out
-              </span>
-
-              <FaChevronRight className="text-muted" />
-            </div>
-
+        <div className="text-center">
+          <div
+            className="mx-auto mb-3 d-flex align-items-center justify-content-center shadow"
+            style={{
+              width: 90,
+              height: 90,
+              borderRadius: "50%",
+              background: "#f3dbdb",
+              fontSize: 32,
+              fontWeight: "700",
+              color: "#87004f",
+            }}
+          >
+            {user
+              ? `${user.firstname?.charAt(0)}${user.lastname?.charAt(0)}`.toUpperCase()
+              : ""}
           </div>
+
+          <h5 className="fw-bold mb-1">
+            {user ? `${user.firstname} ${user.lastname}` : "Loading..."}
+          </h5>
+
+          <p className="text-muted mb-0">{user ? user.mobile : ""}</p>
         </div>
       </div>
+
+      {/* Profile Options */}
+      <div className="container mt-4">
+        {/* Profile Info */}
+        <div
+          className="d-flex align-items-center shadow-sm rounded-4 p-3 mb-2"
+          style={{ cursor: "pointer", background: "#fff" }}
+          onClick={() => navigate("/profile-info")}
+        >
+          <div
+            className="d-flex align-items-center justify-content-center me-3"
+            style={{
+              width: 45,
+              height: 45,
+              borderRadius: "50%",
+              background: "#fff",
+              color: "#87004f",
+              boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
+              fontSize: 18,
+            }}
+          >
+            <FaUser />
+          </div>
+          <span className="flex-grow-1 fw-semibold">Profile Info</span>
+          <FaChevronRight className="text-muted" />
+        </div>
+
+        {/* Orders */}
+        <div
+          className="d-flex align-items-center shadow-sm rounded-4 p-3 mb-2"
+          style={{ cursor: "pointer", background: "#fff" }}
+          onClick={() => navigate("/orderlist")}
+        >
+          <div
+            className="d-flex align-items-center justify-content-center me-3"
+            style={{
+              width: 45,
+              height: 45,
+              borderRadius: "50%",
+              background: "#fff",
+              color: "#87004f",
+              boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
+              fontSize: 18,
+            }}
+          >
+            <FaBell />
+          </div>
+          <span className="flex-grow-1 fw-semibold">Orders</span>
+          <FaChevronRight className="text-muted" />
+        </div>
+
+        {/* Change Password */}
+        <div
+          className="d-flex align-items-center shadow-sm rounded-4 p-3 mb-2"
+          style={{ cursor: "pointer", background: "#fff" }}
+          onClick={() => navigate("/change-password")}
+        >
+          <div
+            className="d-flex align-items-center justify-content-center me-3"
+            style={{
+              width: 45,
+              height: 45,
+              borderRadius: "50%",
+              background: "#fff",
+              color: "#87004f",
+              boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
+              fontSize: 18,
+            }}
+          >
+            <FaKey />
+          </div>
+          <span className="flex-grow-1 fw-semibold">Change Password</span>
+          <FaChevronRight className="text-muted" />
+        </div>
+
+        {/* Logout */}
+        <div
+          className="d-flex align-items-center shadow-sm rounded-4 p-3"
+          style={{ cursor: "pointer", background: "#fff" }}
+          onClick={handleLogout}
+        >
+          <div
+            className="d-flex align-items-center justify-content-center me-3"
+            style={{
+              width: 45,
+              height: 45,
+              borderRadius: "50%",
+              background: "#fff",
+              color: "#d32f2f",
+              boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
+              fontSize: 18,
+            }}
+          >
+            <FaSignOutAlt />
+          </div>
+          <span className="flex-grow-1 fw-semibold text-danger">Log Out</span>
+          <FaChevronRight className="text-muted" />
+        </div>
+      </div>
+
+      <FloatingCartButton />
+      <Footer />
     </div>
   );
 };
 
-export default Profile;
+export default ProfilePage;

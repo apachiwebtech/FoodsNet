@@ -1,16 +1,19 @@
-import { BrowserRouter, Route, Routes, Navigate } from 'react-router-dom';
-import './App.css';
-import AuthPage from './login_registration/AuthPage';
-import Homepage from './pages/Homepage';
-import Profile from './pages/Profile';
-import Cartpage from './pages/Cartpage';
-import OrderList from './pages/OrderList';
-import CategoryPage from './pages/CategoryPage';
-import Wishlist from './pages/Wishlist';
-import OrderSummary from './pages/OrderSummary';
-import MyAddresses from './pages/MyAddresses';
-import ProductDetailsPage from './pages/productdetails/ProductDetailsPage';
-import OrderDetails from './pages/OrderDetails';
+import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
+import "./App.css";
+import AuthPage from "./login_registration/AuthPage";
+import Homepage from "./pages/Homepage";
+import Profile from "./pages/Profile";
+import Cartpage from "./pages/Cartpage";
+import OrderList from "./pages/OrderList";
+import CategoryPage from "./pages/CategoryPage";
+import Wishlist from "./pages/Wishlist";
+import OrderSummary from "./pages/OrderSummary";
+import MyAddresses from "./pages/MyAddresses";
+import ProductDetailsPage from "./pages/productdetails/ProductDetailsPage";
+import OrderDetails from "./pages/OrderDetails";
+import ProfileInfo from "./pages/profileinfo";
+import ChangePassword from "./pages/changepassword";
+import PaymentSuccess from "./pages/PaymentSuccess";
 
 // 🔒 Protect pages (require login)
 const ProtectedRoute = ({ children }) => {
@@ -29,20 +32,19 @@ function App() {
     <div style={{ width: "100%" }}>
       <BrowserRouter>
         <Routes>
-
           {/* Login Page */}
-          <Route 
-            path="/" 
+          <Route
+            path="/"
             element={
               <PreventAuthAccess>
                 <AuthPage />
               </PreventAuthAccess>
-            } 
+            }
           />
 
           {/* Protected Routes */}
-          <Route 
-            path='/home' 
+          <Route
+            path="/home"
             element={
               <ProtectedRoute>
                 <Homepage />
@@ -50,44 +52,48 @@ function App() {
             }
           />
 
-          <Route 
-            path='/category' 
+          <Route
+            path="/category"
             element={
               <ProtectedRoute>
                 <CategoryPage />
               </ProtectedRoute>
-            } 
+            }
           />
 
-          <Route 
-            path='/profile' 
+          <Route
+            path="/profile"
             element={
               <ProtectedRoute>
                 <Profile />
               </ProtectedRoute>
-            } 
+            }
           />
+          <Route path="/profile-info" element={<ProfileInfo />} />
+<Route path="/change-password" element={<ChangePassword />} />
+<Route path="/payment-success" element={<PaymentSuccess />} />
 
-          <Route 
-            path='/cartpage' 
+
+          <Route
+            path="/cartpage"
             element={
               <ProtectedRoute>
                 <Cartpage />
               </ProtectedRoute>
-            } 
+            }
           />
 
-          <Route 
-            path='/orderlist' 
+          <Route
+            path="/orderlist"
             element={
               <ProtectedRoute>
                 <OrderList />
               </ProtectedRoute>
-            } 
+            }
           />
 
- <Route
-            path='/orderdetails/:id' 
+          <Route
+            path="/orderdetails/:id"
             element={
               <ProtectedRoute>
                 <OrderDetails />
@@ -95,43 +101,41 @@ function App() {
             }
           />
 
-          <Route 
-            path='/wishlist' 
+          <Route
+            path="/wishlist"
             element={
               <ProtectedRoute>
                 <Wishlist />
               </ProtectedRoute>
-            } 
+            }
           />
 
-          <Route 
-            path='/ordersummary' 
+          <Route
+            path="/ordersummary"
             element={
               <ProtectedRoute>
                 <OrderSummary />
               </ProtectedRoute>
-            } 
+            }
           />
 
-          <Route 
-            path="/myaddresses" 
+          <Route
+            path="/myaddresses"
             element={
               <ProtectedRoute>
                 <MyAddresses />
               </ProtectedRoute>
-            } 
+            }
           />
 
-         <Route 
-  path="/product/:id" 
-  element={
-    <ProtectedRoute>
-      <ProductDetailsPage />
-    </ProtectedRoute>
-  } 
-/>
-
-
+          <Route
+            path="/product/:id"
+            element={
+              <ProtectedRoute>
+                <ProductDetailsPage />
+              </ProtectedRoute>
+            }
+          />
         </Routes>
       </BrowserRouter>
     </div>
