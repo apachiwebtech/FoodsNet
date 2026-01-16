@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useCart } from "../components/context/CartContext";
 import { BaseUrl, ImgUrl } from "../baseURL";
 import { useNavigate } from "react-router-dom";
-import { FaArrowLeft } from "react-icons/fa";
+import { FaArrowLeft, FaTrashAlt } from "react-icons/fa";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -14,6 +14,8 @@ const CartPage = () => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [clients, setClients] = useState([]);
+  const [clientSearch, setClientSearch] = useState("");
+  const [showClientList, setShowClientList] = useState(false);
 
   const agent_id = localStorage.getItem("user_id");
 
@@ -26,11 +28,11 @@ const CartPage = () => {
   });
 
   /* ================= PAYMENT MODE HANDLER ================= */
-const handlePayMode = (mode) => {
-  setCustomer({ ...customer, paymode: mode });
-  if (mode === 0) toast.info("You selected COD");
-  if (mode === 1) toast.info("You selected Online Payment");
-};
+  const handlePayMode = (mode) => {
+    setCustomer({ ...customer, paymode: mode });
+    // if (mode === 0) toast.info("You selected COD");
+    // if (mode === 1) toast.info("You selected Online Payment");
+  };
 
   /* ================= LOAD RAZORPAY ================= */
   const loadRazorpayScript = () =>
@@ -84,7 +86,6 @@ const handlePayMode = (mode) => {
       });
       return;
     }
-
     setCustomer((p) => ({ ...p, name }));
 
     fetch(`${BaseUrl}/backend.php`, {
@@ -116,10 +117,16 @@ const handlePayMode = (mode) => {
 
   /* ================= PLACE ORDER ================= */
   const placeOrder = async () => {
-    if (!customer.name || !customer.mobile || !customer.address || customer.paymode === "") {
+    if (!customer.name || !customer.address || customer.paymode === "") {
       toast.error("Please fill delivery details");
       return;
     }
+
+    if (!customer.mobile || customer.mobile.length !== 10) {
+      toast.error("Please enter a valid 10-digit mobile number");
+      return;
+    }
+
 
     const res = await fetch(`${BaseUrl}/backend.php`, {
       method: "POST",
@@ -127,6 +134,7 @@ const handlePayMode = (mode) => {
       body: JSON.stringify({
         placeOrder: true,
         customer,
+        agent_id,
         cart: quantities,
         total: grandTotal,
       }),
@@ -178,12 +186,12 @@ const handlePayMode = (mode) => {
         if (result.status === "success") {
           toast.success("Payment successful");
           clearCart();
-           setTimeout(() => navigate("/payment-success", { state: { order_no: data.order_no, amount: grandTotal } }), 1500);
+          setTimeout(() => navigate("/payment-success", { state: { order_no: data.order_no, amount: grandTotal } }), 1500);
         } else {
           toast.error("Payment verification failed");
         }
       },
-      theme: { color: "#ff3b3b"},
+      theme: { color: "#ff3b3b" },
     };
 
     new window.Razorpay(options).open();
@@ -206,37 +214,58 @@ const handlePayMode = (mode) => {
 
       {/* ================= HEADER ================= */}
       <div
-        className="position-fixed text-center"
-        style={{
-          top: 0,
-          left: 0,
-          right: 0,
-          background: "linear-gradient(135deg, #c7edd4, #f0bfbf)",
-          padding: "26px 0",
-          borderBottomLeftRadius: 22,
-          borderBottomRightRadius: 22,
-          zIndex: 1000,
-        }}
-      >
-        <button
-          onClick={() => navigate(-1)}
-          style={{
-            position: "absolute",
-            left: 16,
-            top: "50%",
-            transform: "translateY(-50%)",
-            width: 36,
-            height: 36,
-            borderRadius: "50%",
-            background: "#fff",
-            color: "#ff3b3b",
-            border: "none",
-          }}
-        >
-          <FaArrowLeft />
-        </button>
-        <h4 className="m-0 fw-bold">Shopping Cart</h4>
-      </div>
+  className="position-fixed text-center"
+  style={{
+    top: 0,
+    left: 0,
+    right: 0,
+    background: "linear-gradient(135deg, #c7edd4, #f0bfbf)",
+    paddingTop: "calc(12px + env(safe-area-inset-top))", // ✅ safe area
+    paddingBottom: 18,
+    borderBottomLeftRadius: 22,
+    borderBottomRightRadius: 22,
+    zIndex: 1000,
+    boxShadow: "0 2px 6px rgba(0,0,0,0.1)", // optional shadow
+  }}
+>
+  {/* Back Button */}
+  <button
+    onClick={() => navigate(-1)}
+    style={{
+      position: "absolute",
+      left: 16,
+      top: "50%",
+      transform: "translateY(-50%)",
+      width: 36,
+      height: 36,
+      borderRadius: "50%",
+      background: "#fff",
+      color: "#ff3b3b",
+      border: "none",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      zIndex: 1010,
+    }}
+  >
+    <FaArrowLeft />
+  </button>
+
+  {/* Title */}
+  <h4
+    className="m-0 fw-bold"
+    style={{
+      padding: "0 70px", // make space for back button
+      whiteSpace: "nowrap",
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      fontSize: 16,
+    }}
+  >
+    Shopping Cart
+  </h4>
+</div>
+
 
       <div className="container" style={{ paddingTop: 95, paddingBottom: 80 }}>
         {items.length ? (
@@ -273,17 +302,17 @@ const handlePayMode = (mode) => {
                   <small>₹{p.price}</small>
 
                   <div className="d-flex align-items-center gap-2 mt-1">
-                    <button className="btn btn-sm btn-outline-danger" onClick={() => {decreaseQty(p.product_id); toast.info("Quantity decreased")}}>−</button>
+                    <button className="btn btn-sm btn-outline-danger" onClick={() => { decreaseQty(p.product_id); }}>−</button>
                     <strong>{quantities[p.product_id]}</strong>
-                    <button className="btn btn-sm btn-outline-danger" onClick={() => {increaseQty(p.product_id); toast.info("Quantity increased")}}>+</button>
+                    <button className="btn btn-sm btn-outline-danger" onClick={() => { increaseQty(p.product_id); }}>+</button>
                   </div>
                 </div>
 
                 <div className="text-end">
                   <strong>₹{p.price * quantities[p.product_id]}</strong>
                   <br />
-                  <button className="btn btn-sm btn-outline-danger mt-1" onClick={() => {removeFromCart(p.product_id); toast.info("Item removed from cart")}}>
-                    Remove
+                  <button className="btn btn-sm btn-outline-danger mt-3" onClick={() => { removeFromCart(p.product_id); toast.info("Item removed from cart") }}>
+                    <FaTrashAlt />
                   </button>
                 </div>
               </div>
@@ -309,58 +338,235 @@ const handlePayMode = (mode) => {
             <div
               style={{
                 background: "#fff",
-                borderRadius: 14,
-                padding: 12,
-                boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+                borderRadius: 16,
+                padding: 14,
+                boxShadow: "0 6px 16px rgba(0,0,0,0.08)",
               }}
             >
-              <h6 style={{ color: "#ff3b3b", fontWeight: 600 }}>
-                Delivery Details
-              </h6>
-
-              <select
+              {/* Existing Customer */}
+              <label className="fw-semibold mb-1 small text-muted">
+                Select Existing Customer
+              </label>
+              <input
                 className="form-control mb-2"
+                placeholder="Type customer name or mobile"
+                value={clientSearch}
+                onChange={(e) => {
+                  setClientSearch(e.target.value);
+                  setShowClientList(true);
+                }}
+                onFocus={() => setShowClientList(true)}
+              />
+
+              {showClientList && clientSearch && (
+                <div
+                  style={{
+                    maxHeight: 220,
+                    overflowY: "auto",
+                    background: "#fff",
+                    borderRadius: 10,
+                    boxShadow: "0 6px 18px rgba(0,0,0,0.15)",
+                    border: "1px solid #eee",
+                  }}
+                >
+                  {clients
+                    .filter((c) => {
+                      const name = typeof c === "string" ? c : c.client_name || "";
+                      const mobile = typeof c === "string" ? "" : c.client_mobile || "";
+
+                      return (
+                        name.toLowerCase().includes(clientSearch.toLowerCase()) ||
+                        mobile.includes(clientSearch)
+                      );
+                    })
+                    .map((c, i) => {
+                      const name = typeof c === "string" ? c : c.client_name;
+                      const mobile = typeof c === "string" ? "" : c.client_mobile;
+
+                      return (
+                        <div
+                          key={i}
+                          onClick={() => {
+                            setClientSearch(
+                              mobile ? `${name} (${mobile})` : name
+                            );
+                            setShowClientList(false);
+                            onClientChange(name);
+                          }}
+                          style={{
+                            padding: "10px 14px",
+                            cursor: "pointer",
+                            borderBottom: "1px solid #f1f1f1",
+                          }}
+                        >
+                          <div style={{ fontWeight: 600 }}>{name}</div>
+                          {mobile && (
+                            <div style={{ fontSize: 12, color: "#666" }}>
+                              📞 {mobile}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+
+
+                  {clients.filter(
+                    (c) =>
+                      c.client_name
+                        .toLowerCase()
+                        .includes(clientSearch.toLowerCase()) ||
+                      c.client_mobile.includes(clientSearch)
+                  ).length === 0 && (
+                      <div style={{ padding: 12, color: "#999" }}>
+                        No customer found
+                      </div>
+                    )}
+                </div>
+              )}
+
+              {/* Section Title */}
+              <div className="mb-2 mt-4">
+                <h6
+                  style={{
+                    color: "#ff3b3b",
+                    fontWeight: 600,
+                    marginBottom: 4,
+                  }}
+                >
+                  Delivery Details
+                </h6>
+                <div
+                  style={{
+                    height: 2,
+                    width: 40,
+                    background: "#ff3b3b",
+                    borderRadius: 10,
+                  }}
+                />
+              </div>
+
+              {/* Customer Name */}
+              <label className="fw-semibold mb-1">Customer Name</label>
+              <input
+                className="form-control mb-2"
+                placeholder="Enter customer name"
                 value={customer.name}
-                onChange={(e) => onClientChange(e.target.value)}
-              >
-                <option value="">Select Customer</option>
-                {clients.map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
+                onChange={(e) =>
+                  setCustomer({ ...customer, name: e.target.value })
+                }
+              />
 
-              <input className="form-control mb-2" value={customer.email} readOnly />
-              <input className="form-control mb-2" value={customer.mobile} readOnly />
-              <textarea className="form-control mb-3" rows="3" value={customer.address} readOnly />
+              {/* Mobile */}
+              <label className="fw-semibold mb-1">Mobile Number</label>
+              <input
+                type="number"
+                className="form-control mb-2"
+                placeholder="Enter 10 digit mobile number"
+                value={customer.mobile}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  if (value.length <= 10) {
+                    setCustomer({ ...customer, mobile: value });
+                  }
+                }}
+              />
 
-              <div className="mb-3">
-  <label className="me-3">
-    <input
-      type="radio"
-      name="paymode"
-      checked={customer.paymode === 1}
-      onChange={() => handlePayMode(1)}
-    /> Online
-  </label>
-  <label>
-    <input
-      type="radio"
-      name="paymode"
-      checked={customer.paymode === 0}
-      onChange={() => handlePayMode(0)}
-    /> COD
-  </label>
-</div>
+              {/* Email */}
+              <label className="fw-semibold mb-1">Email</label>
+              <input
+                type="email"
+                className="form-control mb-2"
+                placeholder="Enter email"
+                value={customer.email}
+                onChange={(e) =>
+                  setCustomer({ ...customer, email: e.target.value })
+                }
+              />
 
+              {/* Address */}
+              <label className="fw-semibold mb-1">Delivery Address</label>
+              <textarea
+                className="form-control mb-3"
+                placeholder="Please mention state city and pincode"
+                rows={2}
+                value={customer.address}
+                onChange={(e) =>
+                  setCustomer({ ...customer, address: e.target.value })
+                }
+              />
 
-              <button
-                className="btn w-100"
-                style={{ background: "#ff3b3b", color: "#fff", fontWeight: 600 }}
-                onClick={placeOrder}
-              >
-                Place Order
-              </button>
+              {/* Payment Method */}
+              <label className="fw-semibold mb-2 d-block">
+                Payment Method
+              </label>
+
+              <div className="d-flex gap-3 mb-3">
+                <label
+                  className="d-flex align-items-center gap-2 px-3 py-2"
+                  style={{
+                    border: "1px solid #ddd",
+                    borderRadius: 10,
+                    cursor: "pointer",
+                    background:
+                      customer.paymode === 1 ? "#fff5f5" : "#fff",
+                    borderColor:
+                      customer.paymode === 1 ? "#ff3b3b" : "#ddd",
+                  }}
+                >
+                  <input
+                    type="radio"
+                    name="paymode"
+                    checked={customer.paymode === 1}
+                    onChange={() => handlePayMode(1)}
+                  />
+                  Online Payment
+                </label>
+
+                <label
+                  className="d-flex align-items-center gap-2 px-3 py-2"
+                  style={{
+                    border: "1px solid #ddd",
+                    borderRadius: 10,
+                    cursor: "pointer",
+                    background:
+                      customer.paymode === 0 ? "#fff5f5" : "#fff",
+                    borderColor:
+                      customer.paymode === 0 ? "#ff3b3b" : "#ddd",
+                  }}
+                >
+                  <input
+                    type="radio"
+                    name="paymode"
+                    checked={customer.paymode === 0}
+                    onChange={() => handlePayMode(0)}
+                  />
+                  Pay Later
+                </label>
+              </div>
+
+              {/* Submit */}
+              <div className="d-flex gap-2 mt-3">
+                {/* Submit Button */}
+                <button
+                  className="btn btn-danger flex-fill"
+                  style={{ borderRadius: 10, padding: "10px 0", fontWeight: 600 }}
+                  onClick={placeOrder}
+                >
+                  Submit
+                </button>
+
+                {/* Clear Button */}
+                <button
+                  className="btn btn-secondary flex-fill"
+                  style={{ borderRadius: 10, padding: "10px 0", fontWeight: 600 }}
+                  onClick={() => setCustomer({ name: "", mobile: "", email: "", address: "" })}
+                >
+                  Clear
+                </button>
+              </div>
+
             </div>
+
           </>
         ) : (
           <div className="text-center mt-5 bg-white p-4 rounded shadow-sm">

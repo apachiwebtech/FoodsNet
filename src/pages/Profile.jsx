@@ -12,12 +12,13 @@ import FloatingCartButton from "./FloatingCartButton.jsx";
 import { BaseUrl } from "../baseURL.jsx";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import logo from "../components/assets/Aarya_Foods_Logo_02.png";
+import { useCart } from "../components/context/CartContext.jsx";
 
 const ProfilePage = () => {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const user_id = localStorage.getItem("user_id");
+const { clearCart } = useCart();
 
   useEffect(() => {
     fetch(`${BaseUrl}/login.php`, {
@@ -34,6 +35,9 @@ const ProfilePage = () => {
 
   /* LOGOUT CONFIRMATION */
   const handleLogout = () => {
+    const toastId = "logout-confirm";
+
+  if (toast.isActive(toastId)) return; // prevent multiple
     toast.info(
       <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
         <span>Are you sure you want to log out?</span>
@@ -53,6 +57,7 @@ const ProfilePage = () => {
           <button
             onClick={() => {
               toast.dismiss();
+              clearCart();
               localStorage.clear();
               navigate("/");
             }}
@@ -69,12 +74,12 @@ const ProfilePage = () => {
           </button>
         </div>
       </div>,
-      { autoClose: false, closeOnClick: false, closeButton: false }
+      { toastId, autoClose: false, closeOnClick: false, closeButton: false }
     );
   };
 
   return (
-    <div className="bg-light min-vh-100">
+    <div className="">
       <ToastContainer
         position="top-center"
         autoClose={2000}
@@ -88,39 +93,41 @@ const ProfilePage = () => {
 
       {/* Header & Profile Info */}
       <div
-        className="container"
-        style={{
-          borderBottomLeftRadius: 20,
-          borderBottomRightRadius: 20,
-          background: "linear-gradient(135deg, #c7edd4, #f0bfbf)",
-          padding: "20px 0",
-        }}
-      >
-        <div className="text-center">
-          <div
-            className="mx-auto mb-3 d-flex align-items-center justify-content-center shadow"
-            style={{
-              width: 90,
-              height: 90,
-              borderRadius: "50%",
-              background: "#f3dbdb",
-              fontSize: 32,
-              fontWeight: "700",
-              color: "#87004f",
-            }}
-          >
-            {user
-              ? `${user.firstname?.charAt(0)}${user.lastname?.charAt(0)}`.toUpperCase()
-              : ""}
-          </div>
+  className="container-fluid"
+  style={{
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
+    background: "linear-gradient(135deg, #c7edd4, #f0bfbf)",
+    paddingTop: "calc(20px + env(safe-area-inset-top))",
+    paddingBottom: 20,
+    boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
+  }}
+>
+  <div className="text-center">
+    <div
+      className="mx-auto mb-3 d-flex align-items-center justify-content-center shadow"
+      style={{
+        width: "clamp(70px, 12vw, 90px)",
+        height: "clamp(70px, 12vw, 90px)",
+        borderRadius: "50%",
+        background: "#f3dbdb",
+        fontSize: 32,
+        fontWeight: 700,
+        color: "#87004f",
+      }}
+    >
+      {user
+        ? `${user.firstname?.charAt(0)}${user.lastname?.charAt(0)}`.toUpperCase()
+        : ""}
+    </div>
 
-          <h5 className="fw-bold mb-1">
-            {user ? `${user.firstname} ${user.lastname}` : "Loading..."}
-          </h5>
+    <h5 className="fw-bold mb-1">
+      {user ? `${user.firstname} ${user.lastname}` : "Loading..."}
+    </h5>
 
-          <p className="text-muted mb-0">{user ? user.mobile : ""}</p>
-        </div>
-      </div>
+    <p className="text-muted mb-0">{user ? user.mobile : ""}</p>
+  </div>
+</div>
 
       {/* Profile Options */}
       <div className="container mt-4">

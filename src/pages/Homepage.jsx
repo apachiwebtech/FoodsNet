@@ -13,6 +13,7 @@ const Homepage = () => {
   const [vendors, setVendors] = useState([]);
   const [menus, setMenus] = useState([]);
   const [selectedVendor, setSelectedVendor] = useState("");
+  const [seletedcat, setseletedcat] = useState("");
   const [activeMenu, setActiveMenu] = useState("All");
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
@@ -42,90 +43,145 @@ const Homepage = () => {
     }
   };
 
-  /* ================= FETCH VENDORS ================= */
-  useEffect(() => {
-    fetch(`${BaseUrl}/backend.php`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ fetchVendors: true }),
-    })
-      .then((r) => r.json())
-      .then((d) => d.status === "success" && setVendors(d.vendors));
-  }, []);
+const fetchcatgory = async (dataset = []) => {
+  try {
+    let ids = null;
 
-  /* ================= FETCH CATEGORIES ================= */
-  useEffect(() => {
-    fetch(`${BaseUrl}/backend.php`, {
+    if (!selectedVendor || selectedVendor === "") {
+      ids = dataset.map((vendor) => vendor.id).join(",");
+      localStorage.setItem("vendor_ids", ids);
+    } else {
+      ids = selectedVendor;
+    }
+
+    const res = await fetch(`${BaseUrl}/backend.php`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         fetchCategories: true,
-        vendor_id: selectedVendor || null,
+        vendor_id: ids,
       }),
-    })
-      .then((r) => r.json())
-      .then((d) => {
-        if (d.status === "success") {
-          setMenus([
-            { id: "", label: "All" },
-            ...d.categories.map((c) => ({
-              id: c.category_id,
-              label: c.category,
-            })),
-          ]);
-          setActiveMenu("All");
-        }
-      });
-  }, [selectedVendor]);
+    });
+
+    const d = await res.json();
+
+    if (d.status === "success") {
+      setMenus([
+        { id: "", label: "All" },
+        ...d.categories.map((c) => ({
+          id: c.category_id,
+          label: c.category,
+        })),
+      ]);
+      setActiveMenu("All");
+
+      let catId  = d.categories.map((vendor) => vendor.category_id).join(",")
+      console.log(ids , catId);
+      
+      fetchProducts(ids, catId)
+    }
+  } catch (error) {
+    console.error("Error fetching categories:", error);
+  }
+};
+
+
+
+const fetchvendor = async () => {
+  try {
+    const res = await fetch(`${BaseUrl}/backend.php`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fetchVendors: true,
+        userId: localStorage.getItem("user_id"),
+      }),
+    });
+
+    const d = await res.json();
+
+    if (d.status === "success") {
+      setVendors(d.vendors);
+
+
+       // 🔥 SET ALL VENDORS AS DEFAULT ACTIVE
+      const ids = d.vendors.map(v => v.id).join(",");
+      localStorage.setItem("vendor_ids", ids);
+      setSelectedVendor(ids); // ✅ THIS MAKES "ALL VENDORS" ACTIVE
+
+      fetchcatgory(d.vendors); // ✅ now d exists
+    }
+  } catch (error) {
+    console.error("Error fetching vendors:", error);
+  }
+};
+
+
+
+  /* ================= FETCH VENDORS ================= */
+  useEffect(() => {
+    fetchvendor();
+  }, []);
+
+
 
   /* ================= LOAD PRODUCTS ================= */
-  useEffect(() => {
-    const catId = menus.find((m) => m.label === activeMenu)?.id || "";
-    fetchProducts(selectedVendor, catId);
-  }, [activeMenu, selectedVendor, menus]);
+const handlechanegs = (vendorId, catId) => {
+  fetchProducts(vendorId, catId);
+};
+
+
+
+
+
 
   const filteredProducts = products.filter((p) =>
     p.title.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const sliderSettings = {
-    dots: true,
-    infinite: true,
-    autoplay: true,
-    arrows: false,
-  };
+
 
 
   return (
     <div className="bg-light min-vh-100">
       <div
-        className="bg-white shadow-sm sticky-top"
-        style={{ borderBottomLeftRadius: 20, borderBottomRightRadius: 20, background: "linear-gradient(135deg, #c7edd4, #f0bfbf)", }}
+        className="bg-white shadow-sm position-sticky top-0"
+        style={{
+          borderBottomLeftRadius: 20,
+          borderBottomRightRadius: 20,
+          background: "linear-gradient(135deg, #c7edd4, #f0bfbf)",
+          paddingTop: "calc(12px + env(safe-area-inset-top))", // ✅ safe top for status bar / notch
+          paddingBottom: 12,
+          zIndex: 1000,
+        }}
       >
-        <div className="container py-3">
-          <div className="d-flex justify-content-between align-items-center ">
+        <div className="container">
+          <div className="d-flex justify-content-between align-items-center">
             <img
               src={logo}
               alt="Logo"
               className="img-fluid"
-              style={{ maxHeight: "40px", objectFit: "contain" }}
+              style={{ maxHeight: 40, objectFit: "contain" }}
             />
             <button
-              className="btn btn-light"
+              className="btn"
               style={{
                 width: 42,
                 height: 42,
                 borderRadius: "50%",
                 border: "1px solid #eee",
-                background: "#f3dbdb"
+                background: "#f3dbdb",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
               }}
-              onClick={() => navigate("/Profile")}
+              onClick={() => navigate("/profile")}
             >
               <FaUser />
             </button>
           </div>
 
-          {/* Search */}
+          {/* Search Box */}
           <div
             className="input-group mt-3"
             style={{
@@ -134,12 +190,10 @@ const Homepage = () => {
               boxShadow: "0 2px 6px rgba(0,0,0,0.08)",
             }}
           >
-            {/* Search Icon */}
             <span className="input-group-text bg-white border-0">
               <FaSearch />
             </span>
 
-            {/* Input */}
             <input
               type="text"
               className="form-control border-0"
@@ -149,7 +203,6 @@ const Homepage = () => {
               style={{ fontSize: 15 }}
             />
 
-            {/* Clear Button */}
             {searchTerm && (
               <span
                 className="input-group-text bg-white border-0"
@@ -164,10 +217,9 @@ const Homepage = () => {
               </span>
             )}
           </div>
-
-
         </div>
       </div>
+
 
       {/* Vendors Section */}
       <div className="mt-3 container">
@@ -185,27 +237,39 @@ const Homepage = () => {
         >
           {/* All Vendors Button */}
           <button
-            onClick={() => {
-              setSelectedVendor("");
-              setActiveMenu("All");
-            }}
-            className="btn"
-            style={{
-              whiteSpace: "nowrap",
-              borderRadius: 20,
-              padding: "6px 14px",
-              fontSize: 13,
-              fontWeight: 500,
-              background: selectedVendor === "" ? "#ff3b3b" : "#fff",
-              color: selectedVendor === "" ? "#fff" : "#ff3b3b",
-              border: "1px solid #ff3b3b",
-              boxShadow:
-                selectedVendor === "" ? "0 4px 10px rgba(255,59,59,0.35)" : "none",
-              transition: "all 0.2s ease",
-            }}
-          >
-            All Vendors
-          </button>
+  onClick={() => {
+    const ids = localStorage.getItem("vendor_ids");
+    setSelectedVendor(ids);
+    setseletedcat("");  
+    setActiveMenu("All");
+    handlechanegs(ids, seletedcat);
+  }}
+  className="btn"
+  style={{
+    whiteSpace: "nowrap",
+    borderRadius: 20,
+    padding: "6px 14px",
+    fontSize: 13,
+    fontWeight: 500,
+    background:
+      selectedVendor === localStorage.getItem("vendor_ids")
+        ? "#ff3b3b"
+        : "#fff",
+    color:
+      selectedVendor === localStorage.getItem("vendor_ids")
+        ? "#fff"
+        : "#ff3b3b",
+    border: "1px solid #ff3b3b",
+    boxShadow:
+      selectedVendor === localStorage.getItem("vendor_ids")
+        ? "0 4px 10px rgba(255,59,59,0.35)"
+        : "none",
+    transition: "all 0.2s ease",
+  }}
+>
+  All Vendors
+</button>
+
 
           {vendors.map((vendor) => {
             const isActive = selectedVendor === vendor.id;
@@ -215,6 +279,7 @@ const Homepage = () => {
                 onClick={() => {
                   setSelectedVendor(vendor.id);
                   setActiveMenu("All");
+                  handlechanegs(vendor.id, seletedcat);
                 }}
                 className="btn"
                 style={{
@@ -264,7 +329,11 @@ const Homepage = () => {
             return (
               <button
                 key={menu.id}
-                onClick={() => setActiveMenu(menu.label)}
+                onClick={() => {
+                   setseletedcat(menu.id);
+    setActiveMenu(menu.label);
+    handlechanegs(selectedVendor, menu.id); // ✅ PASS DIRECT VALUE
+                }}
                 className="btn"
                 style={{
                   whiteSpace: "nowrap",
@@ -358,3 +427,5 @@ const Homepage = () => {
 };
 
 export default Homepage;
+
+

@@ -11,6 +11,16 @@ export const CartProvider = ({ children }) => {
   /* ==========================
      LOAD CART FROM STORAGE
   ========================== */
+
+  useEffect(() => {
+  const userId = localStorage.getItem("user_id");
+
+  if (!userId) {
+    clearCart();
+  }
+}, []);
+
+
   const [quantities, setQuantities] = useState(() => {
     const stored = localStorage.getItem("cart_quantities");
     return stored ? JSON.parse(stored) : {};

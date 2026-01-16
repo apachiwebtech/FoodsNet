@@ -81,12 +81,14 @@ const FloatingCartButton = () => {
       >
         {isCartButtonSmall ? (
           <span className="cart-icon">
-            🛒
+            <i class="bi bi-cart2"></i>
+
+            
             <span className="cart-badge">{cartCount}</span>
           </span>
         ) : (
           <>
-            <span>🛒</span>
+            <span><i class="bi bi-cart2"></i></span>
             <span>View Cart</span>
             <strong>({cartCount})</strong>
           </>

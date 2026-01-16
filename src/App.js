@@ -1,4 +1,11 @@
-import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
+import {
+  BrowserRouter,
+  Route,
+  Routes,
+  Navigate,
+  useNavigate,
+} from "react-router-dom";
+import React, { useEffect} from "react";
 import "./App.css";
 import AuthPage from "./login_registration/AuthPage";
 import Homepage from "./pages/Homepage";
@@ -14,7 +21,9 @@ import OrderDetails from "./pages/OrderDetails";
 import ProfileInfo from "./pages/profileinfo";
 import ChangePassword from "./pages/changepassword";
 import PaymentSuccess from "./pages/PaymentSuccess";
-
+import BackButtonHandler from "./BackButtonHandler";
+import { Capacitor } from "@capacitor/core";
+import { StatusBar } from "@capacitor/status-bar";
 // 🔒 Protect pages (require login)
 const ProtectedRoute = ({ children }) => {
   const user = localStorage.getItem("user_id");
@@ -28,9 +37,21 @@ const PreventAuthAccess = ({ children }) => {
 };
 
 function App() {
+useEffect(() => {
+  if (Capacitor.isNativePlatform()) {
+    StatusBar.setOverlaysWebView({ overlay: false }); // solid bar
+    StatusBar.setBackgroundColor({ color: "#000000" }); // always black
+    // StatusBar.setStyle({ style: "LIGHT" }); // icons/text white
+  }
+}, []);
+
+
+
   return (
     <div style={{ width: "100%" }}>
       <BrowserRouter>
+        <BackButtonHandler />
+
         <Routes>
           {/* Login Page */}
           <Route
@@ -70,9 +91,8 @@ function App() {
             }
           />
           <Route path="/profile-info" element={<ProfileInfo />} />
-<Route path="/change-password" element={<ChangePassword />} />
-<Route path="/payment-success" element={<PaymentSuccess />} />
-
+          <Route path="/change-password" element={<ChangePassword />} />
+          <Route path="/payment-success" element={<PaymentSuccess />} />
 
           <Route
             path="/cartpage"

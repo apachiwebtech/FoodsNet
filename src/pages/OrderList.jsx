@@ -4,11 +4,16 @@ import {
   FaBox,
   FaUser,
   FaPhone,
-  FaCoins,
   FaMoneyBillWave,
   FaSearch,
+  FaEye,
+  FaTimes,
+  FaDownload,
+  FaTruck,
+  FaCalendarCheck,
+  FaUserTie,
 } from "react-icons/fa";
-import { BaseUrl } from "../baseURL";
+import { BaseUrl, delivery_attachment } from "../baseURL";
 import Footer from "../components/Footer";
 
 const OrderList = ({ onBack }) => {
@@ -40,239 +45,332 @@ const OrderList = ({ onBack }) => {
   const handleSearch = (e) => {
     const value = e.target.value.toLowerCase();
     setSearchText(value);
-
-    const filtered = orders.filter(
-      (o) =>
-        o.customer_name.toLowerCase().includes(value) ||
-        o.order_no.toLowerCase().includes(value) ||
-        o.mobile.toLowerCase().includes(value)
+    setFilteredOrders(
+      orders.filter(
+        (o) =>
+          o.customer_name.toLowerCase().includes(value) ||
+          o.order_no.toLowerCase().includes(value) ||
+          o.mobile.toLowerCase().includes(value)
+      )
     );
-    setFilteredOrders(filtered);
   };
 
   if (loading)
-    return <p className="text-center mt-5">Loading orders...</p>;
-
-  if (orders.length === 0)
-    return (
-      <div className="text-center mt-5">
-        <p className="fw-bold">No orders found</p>
-      </div>
-    );
+    return <p className="text-center mt-5 fw-semibold">Loading orders...</p>;
 
   return (
     <div
-      className="min-vh-100"
       style={{
-        background: "#f8f9fa",
-        paddingBottom: 80,
+        minHeight: "100vh",
+        background: "#eef1f5",
+        paddingBottom: 90,
         fontFamily: "Inter, sans-serif",
       }}
     >
       {/* ================= HEADER ================= */}
       <div
-        className="position-fixed text-center"
+        className="position-fixed w-100"
         style={{
           top: 0,
-          left: 0,
-          right: 0,
           background: "linear-gradient(135deg, #c7edd4, #f0bfbf)",
-          padding: "28px 0",
-          color: "#222",
-          borderBottomLeftRadius: 22,
-          borderBottomRightRadius: 22,
+          padding: "26px 0",
           zIndex: 1000,
-          boxShadow: "0 4px 10px rgba(0,0,0,0.08)",
+          color: "#fff",
+          borderBottomLeftRadius: 24,
+          borderBottomRightRadius: 24,
         }}
       >
         <button
           onClick={onBack ? onBack : () => window.history.back()}
           style={{
             position: "absolute",
-            top: 18,
             left: 16,
-            width: 36,
-            height: 36,
+            top: 22,
+            width: 38,
+            height: 38,
             borderRadius: "50%",
             border: "none",
             background: "#fff",
             color: "#ff3b3b",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            boxShadow: "0 3px 8px rgba(0,0,0,0.12)",
-            cursor: "pointer",
           }}
         >
           <FaArrowLeft />
         </button>
-
-        <h4 className="fw-bold m-0">My Orders</h4>
+        <div className="text-center">
+          <h4 className="fw-bold mb-0">My Orders</h4>
+          <small className="opacity-75">All your placed orders</small>
+        </div>
       </div>
 
       {/* ================= SEARCH ================= */}
-      <div className="position-fixed container" style={{ paddingTop: 90 }}>
+      <div
+        className="position-fixed w-100"
+        style={{ top: 110, zIndex: 999, padding: "0 16px" }} // add horizontal padding
+      >
         <div
           style={{
+            background: "#fff",
+            borderRadius: 30,
+            padding: "12px 18px",
             display: "flex",
             alignItems: "center",
-            background: "#fff",
-            borderRadius: 25,
-            padding: "10px 15px",
-            boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
+            boxShadow: "0 8px 20px rgba(0,0,0,.12)",
+            width: "100%", // full width
+            maxWidth: 1100,
+            margin: "0 auto",
           }}
         >
-          <FaSearch style={{ color: "#ff3b3b", marginRight: 10 }} />
+          <FaSearch className="text-danger me-2" />
           <input
-            type="text"
-            placeholder="Search by Name, Order No or Mobile"
             value={searchText}
             onChange={handleSearch}
+            placeholder="Search by customer, order no, mobile"
             style={{
               border: "none",
               outline: "none",
-              flex: 1,
+              width: "100%",
               fontSize: 14,
-              background: "transparent",
             }}
           />
         </div>
       </div>
 
-      {/* ================= ORDER LIST ================= */}
-      <div className="container" style={{ paddingTop: 155 }}>
-        {filteredOrders.length === 0 ? (
-          <p className="text-center fw-bold mt-4">
-            No orders match your search
-          </p>
-        ) : (
-          filteredOrders.map((order) => (
-            <div
-              key={order.order_id}
-              className="mb-3 shadow-sm"
-              style={{
-                borderRadius: 14,
-                overflow: "hidden",
-                background: "#fff",
-                borderLeft: "4px solid #ff3b3b",
-                fontSize: 13,
-              }}
-            >
-              {/* Header */}
-              <div
-                style={{
-                  background: "#fff5f5",
-                  padding: "8px 12px",
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                }}
-              >
-                <div className="d-flex align-items-center">
-                  <FaBox
-                    style={{
-                      color: "#ff3b3b",
-                      marginRight: 6,
-                      fontSize: 14,
-                    }}
-                  />
-                  <span className="fw-bold">Order #{order.order_no}</span>
-                </div>
-                <span style={{ fontSize: 11, color: "#666" }}>
-                  {order.order_date}
-                </span>
+
+      {/* ================= LIST ================= */}
+      <div
+        className="container"
+        style={{
+          paddingTop: 190,
+          maxWidth: 1100, // 👈 PERFECT FOR TAB VIEW
+        }}
+      >
+       <div className="row g-4">
+  {filteredOrders.map((order) => {
+    const hasDeliveryDetails =
+      (order.dispatch_status && order.dispatch_status !== "Pending") ||
+      order.dispatch_date ||
+      order.delivery_date ||
+      order.delivery_person_name ||
+      order.delivery_info ||
+      order.delivery_attachment;
+
+    return (
+      <div key={order.order_id} className="col-12 col-md-6">
+        {/* CARD */}
+        <div
+          style={{
+            background: "#fff",
+            borderRadius: 20,
+            boxShadow: "0 10px 25px rgba(0,0,0,.1)",
+            height: "100%",
+            display: "flex",
+            flexDirection: "column",
+          }}
+        >
+          {/* CARD HEADER */}
+          <div
+            style={{
+              padding: 16,
+              background: "#fff5f5",
+              borderTopLeftRadius: 20,
+              borderTopRightRadius: 20,
+              display: "flex",
+              justifyContent: "space-between",
+            }}
+          >
+            <span className="fw-bold">
+              <FaBox className="me-2 text-danger" />
+              #{order.order_no}
+            </span>
+            <small className="text-muted">{order.order_date}</small>
+          </div>
+
+          {/* BODY */}
+          <div className="p-4 flex-grow-1">
+            {/* CUSTOMER + AMOUNT */}
+            <div className="row mb-3">
+              <div className="col-7">
+                <p className="mb-1 fw-semibold">
+                  <FaUser className="me-2 text-danger" />
+                  {order.customer_name}
+                </p>
+                <p className="mb-0 text-muted">
+                  <FaPhone className="me-2" />
+                  {order.mobile}
+                </p>
               </div>
-
-              {/* Body */}
-              <div className="p-2">
-                <p className="mb-1">
-                  <FaUser className="me-1" /> {order.customer_name}
-                </p>
-                <p className="mb-1">
-                  <FaPhone className="me-1" /> {order.mobile}
-                </p>
-                <p className="mb-1">
-                  <FaCoins className="me-1" /> ₹{order.total_amount} (
-                  {order.total_items} items)
-                </p>
-                <p className="mb-1">
-                  <FaMoneyBillWave
-                    className="me-1"
-                    style={{ color: "#28a745" }}
-                  />
-                  <strong> Commission:</strong> ₹
-                  {order.total_commission}
-                </p>
-                <p className="mb-1">
-                  <strong>Status:</strong>{" "}
-                  <span
-                    style={{
-                      fontWeight: 600,
-                      color:
-                        order.status === "reserved"
-                          ? "#28a745"
-                          : order.status === "pending"
-                          ? "#ff9800"
-                          : "#0d6efd",
-                    }}
-                  >
-                    {order.status === "reserved"
-                      ? "Placed"
-                      : order.status}
-                  </span>
-                </p>
-
-                <button
-                  style={{
-                    background: "#ff3b3b",
-                    color: "#fff",
-                    border: "none",
-                    borderRadius: 8,
-                    padding: "8px",
-                    fontSize: 12,
-                    width: "100%",
-                    marginTop: 8,
-                    boxShadow:
-                      "0 4px 10px rgba(255,59,59,0.35)",
-                    cursor: "pointer",
-                  }}
-                  onClick={() => setSelectedOrder(order.order_no)}
-                >
-                  View Receipt
-                </button>
+              <div className="col-5 text-end">
+                <h6 className="fw-bold mb-0">₹{order.total_amount}</h6>
+                <small className="text-muted">
+                  {order.total_items} items
+                </small>
               </div>
             </div>
-          ))
-        )}
+
+            {/* COMMISSION + STATUS */}
+            <div className="d-flex justify-content-between mb-3">
+              <div>
+                <small className="text-muted">Commission</small>
+                <p className="fw-bold text-success mb-0">
+                  <FaMoneyBillWave className="me-1" />
+                  ₹{order.total_commission}
+                </p>
+              </div>
+              <span
+                className="badge px-3 py-2"
+                style={{
+                  background:
+                    order.status === "reserved"
+                      ? "#d4edda"
+                      : order.status === "pending"
+                      ? "#fff3cd"
+                      : "#cce5ff",
+                  color:
+                    order.status === "reserved"
+                      ? "#155724"
+                      : order.status === "pending"
+                      ? "#856404"
+                      : "#004085",
+                  alignSelf: "center",
+                }}
+              >
+                {order.status === "reserved" ? "Placed" : order.status}
+              </span>
+            </div>
+
+            {/* DELIVERY / DISPATCH */}
+            {hasDeliveryDetails && (
+              <div
+                style={{
+                  background: "#f8f9fa",
+                  borderRadius: 14,
+                  padding: 14,
+                  fontSize: 13,
+                }}
+              >
+                <p className="fw-semibold mb-2 text-muted">
+                  Delivery Details
+                </p>
+
+                {order.dispatch_status &&
+                  order.dispatch_status !== "Pending" && (
+                    <p className="mb-1">
+                      <FaTruck className="me-2 text-primary" />
+                      <strong>Status:</strong>{" "}
+                      {order.dispatch_status}
+                    </p>
+                  )}
+
+                {order.dispatch_date && (
+                  <p className="mb-1">
+                    <FaCalendarCheck className="me-2 text-secondary" />
+                    <strong>Dispatch:</strong>{" "}
+                    {new Date(
+                      order.dispatch_date
+                    ).toLocaleDateString()}
+                  </p>
+                )}
+
+                {order.delivery_date && (
+                  <p className="mb-1 text-success">
+                    <FaCalendarCheck className="me-2" />
+                    <strong>Delivered:</strong>{" "}
+                    {new Date(
+                      order.delivery_date
+                    ).toLocaleDateString()}
+                  </p>
+                )}
+
+                {order.delivery_person_name && (
+                  <p className="mb-1">
+                    <FaUserTie className="me-2 text-dark" />
+                    <strong>Person:</strong>{" "}
+                    {order.delivery_person_name}
+                  </p>
+                )}
+
+                {order.delivery_info && (
+                  <p className="mb-1">
+                    <strong>Info:</strong> {order.delivery_info}
+                  </p>
+                )}
+
+                {order.delivery_attachment && (
+                  <div className="text-end mt-2">
+                    <a
+                      href={`${delivery_attachment}/${order.delivery_attachment}`}
+                      rel="noreferrer"
+                      className="fw-semibold text-decoration-none text-danger"
+                    >
+                      View Attachment
+                    </a>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* FOOTER BUTTON */}
+          <div className="p-3">
+            <button
+              onClick={() => setSelectedOrder(order.order_no)}
+              style={{
+                width: "100%",
+                background:
+                  "linear-gradient(135deg,#ff3b3b,#ff6b6b)",
+                color: "#fff",
+                border: "none",
+                borderRadius: 14,
+                padding: 12,
+                fontWeight: 600,
+              }}
+            >
+              <FaEye className="me-2" />
+              View Receipt
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  })}
+</div>
+
       </div>
 
       {/* ================= RECEIPT MODAL ================= */}
       {selectedOrder && (
         <div
-          className="modal show d-block"
-          style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
+          className="position-fixed top-0 start-0 w-100 h-100"
+          style={{ background: "rgba(0,0,0,.6)", zIndex: 2000 }}
         >
-          <div className="modal-dialog modal-xl">
-            <div className="modal-content" style={{ borderRadius: 16 }}>
-              <div className="modal-header">
-                <h5 className="modal-title">Order Receipt</h5>
-                <button
-                  className="btn-close"
-                  onClick={() => setSelectedOrder(null)}
-                ></button>
+          <div
+            style={{
+              background: "#fff",
+              height: "100%",
+              borderTopLeftRadius: 20,
+              borderTopRightRadius: 20,
+            }}
+          >
+            <div className="d-flex justify-content-between p-3 border-bottom">
+              <div>
+                <h6 className="fw-bold mb-0">Order Receipt</h6>
+                <small>#{selectedOrder}</small>
               </div>
-              <div className="modal-body p-0">
-                <iframe
-                  src={`https://aryafoods.net/receipt_single.php?o=${selectedOrder}`}
-                  title="Receipt"
-                  style={{
-                    width: "100%",
-                    height: "600px",
-                    border: "none",
-                  }}
-                />
+              <div className="d-flex gap-2">
+                <button
+                  className="btn btn-sm btn-outline-danger"
+                  onClick={() => setSelectedOrder(null)}
+                >
+                  <FaTimes />
+                </button>
               </div>
             </div>
+
+            <iframe
+              src={`https://aryafoods.net/receipt_single.php?o=${selectedOrder}`}
+              title="Receipt"
+              style={{ width: "100%", height: "100%", border: "none" }}
+            />
           </div>
         </div>
       )}

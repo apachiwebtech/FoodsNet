@@ -55,9 +55,21 @@ const ProfileInfo = () => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
+  const isValidMobile = (mobile) => {
+  const mobileRegex = /^[6-9]\d{9}$/;
+  return mobileRegex.test(mobile);
+};
+
+
   /* UPDATE PROFILE */
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    if (!isValidMobile(form.mobile)) {
+    toast.error("Please enter a valid 10-digit mobile number");
+    return;
+  }
+  
     setLoading(true);
 
     fetch(`${BaseUrl}/backend.php`, {
@@ -98,44 +110,46 @@ const ProfileInfo = () => {
       />
 
       {/* ================= HEADER ================= */}
-      <div
-        className="position-fixed text-center"
-        style={{
-          top: 0,
-          left: 0,
-          right: 0,
-          background: "linear-gradient(135deg, #c7edd4, #f0bfbf)",
-          padding: "28px 0",
-          color: "#222",
-          borderBottomLeftRadius: 22,
-          borderBottomRightRadius: 22,
-          zIndex: 1000,
-          boxShadow: "0 4px 10px rgba(0,0,0,0.08)",
-        }}
-      >
-        <button
-          onClick={() => window.history.back()}
-          style={{
-            position: "absolute",
-            top: 18,
-            left: 16,
-            width: 36,
-            height: 36,
-            borderRadius: "50%",
-            border: "none",
-            background: "#fff",
-            color: "#ff3b3b",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            boxShadow: "0 3px 8px rgba(0,0,0,0.12)",
-            cursor: "pointer",
-          }}
-        >
-          <FaArrowLeft />
-        </button>
-        <h4 className="fw-bold m-0">Profile Info</h4>
-      </div>
+     <div
+  className="position-fixed text-center"
+  style={{
+    top: 0,
+    left: 0,
+    right: 0,
+    background: "linear-gradient(135deg, #c7edd4, #f0bfbf)",
+    paddingTop: "calc(28px + env(safe-area-inset-top))", // <-- add safe area
+    paddingBottom: 28,
+    color: "#222",
+    borderBottomLeftRadius: 22,
+    borderBottomRightRadius: 22,
+    zIndex: 1000,
+    boxShadow: "0 4px 10px rgba(0,0,0,0.08)",
+  }}
+>
+  <button
+     onClick={() => navigate(-1)}
+    style={{
+      position: "absolute",
+      top: "calc(18px + env(safe-area-inset-top))", // <-- safe area
+      left: 16,
+      width: 36,
+      height: 36,
+      borderRadius: "50%",
+      border: "none",
+      background: "#fff",
+      color: "#ff3b3b",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      boxShadow: "0 3px 8px rgba(0,0,0,0.12)",
+      cursor: "pointer",
+    }}
+  >
+    <FaArrowLeft />
+  </button>
+  <h4 className="fw-bold m-0">Profile Info</h4>
+</div>
+
 
       {/* ================= FORM ================= */}
       <div className="container" style={{ paddingTop: 100 }}>
@@ -169,13 +183,20 @@ const ProfileInfo = () => {
             <div className="col-6">
               <label>Mobile</label>
               <input
-                type="text"
-                className="form-control"
-                name="mobile"
-                value={form.mobile}
-                onChange={handleChange}
-                required
-              />
+  type="tel"
+  className="form-control"
+  name="mobile"
+  value={form.mobile}
+  maxLength={10}
+  inputMode="numeric"
+  pattern="[0-9]*"
+  onChange={(e) => {
+    const value = e.target.value.replace(/\D/g, "");
+    setForm({ ...form, mobile: value });
+  }}
+  required
+/>
+
             </div>
             <div className="col-6">
               <label>Email</label>

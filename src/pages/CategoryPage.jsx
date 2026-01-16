@@ -3,7 +3,7 @@ import Footer from "../components/Footer";
 import { FaSearch, FaArrowLeft } from "react-icons/fa";
 import { useCart } from "../components/context/CartContext";
 import { useNavigate } from "react-router-dom";
-import { BaseUrl, ImgUrl } from "../baseURL";
+import { BaseUrl, ImgUrl, ImgUrlcategory } from "../baseURL";
 import FloatingCartButton from "./FloatingCartButton";
 
 const CategoryPage = () => {
@@ -69,36 +69,68 @@ const CategoryPage = () => {
   };
 
   return (
-    <div className="container-fluid p-0" style={{ background: "#f8f9fa", minHeight: "120vh" }}>
+    <div
+      className="container-fluid p-0"
+      style={{
+        background: "#f8f9fa",
+        height: "100vh",
+        overflow: "hidden",
+      }}
+    >
+
 
       {/* HEADER */}
-      <div
-        className="px-3 pt-3 pb-3 bg-white"
-        style={{ borderBottomLeftRadius: 20, borderBottomRightRadius: 20, background: "linear-gradient(135deg, #c7edd4, #f0bfbf)", }}
-      >
-        <div className="d-flex align-items-center position-relative mb-2">
-          {/* Back Button */}
-          <button
-            onClick={() => navigate(-1)}
-            className="btn btn-light rounded-circle d-flex justify-content-center align-items-center position-absolute start-0"
-            style={{ width: 36, height: 36, border: "1px solid #eee", padding: 0,color: "#ff3b3b" }}
-          >
-            <FaArrowLeft size={16} />
-          </button>
+    <div
+  className="px-3 pt-3 pb-3 bg-white"
+  style={{
+    paddingTop: "calc(12px + env(safe-area-inset-top))",
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
+    background: "linear-gradient(135deg, #c7edd4, #f0bfbf)",
+    boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
+    zIndex: 1000,
+  }}
+>
+  <div className="d-flex align-items-center position-relative mb-2">
+    {/* Back Button */}
+    <button
+      onClick={() => navigate(-1)}
+      className="btn btn-light rounded-circle d-flex justify-content-center align-items-center position-absolute start-0"
+      style={{ width: 36, height: 36, border: "1px solid #eee", padding: 0, color: "#ff3b3b" }}
+    >
+      <FaArrowLeft size={16} />
+    </button>
 
-          {/* Title */}
-          <h4 className="mb-0 fw-semibold text-dark mx-auto text-center">
-            All Categories
-          </h4>
-        </div>
+    {/* Title */}
+    <h4
+      className="mb-0 fw-semibold text-dark text-center text-truncate"
+      style={{ padding: "0 50px" }}
+    >
+      All Categories
+    </h4>
+  </div>
+</div>
 
-      </div>
 
       {/* BODY */}
-      <div className="row g-0 mt-2" style={{paddingBottom:"5rem"}}>
+      <div
+        className="row g-0 mt-2"
+        style={{
+          height: "calc(100vh - 150px)", // header + footer height
+        }}
+      >
+
 
         {/* LEFT CATEGORY LIST (HOMEPAGE COLORS) */}
-        <div className="col-3 border-end overflow-auto">
+        <div
+          className="col-3 border-end"
+          style={{
+            height: "100%",
+            overflowY: "auto",
+            WebkitOverflowScrolling: "touch",
+          }}
+        >
+
           {categories.map((cat) => {
             const isActive =
               selectedCategory?.category_id === cat.category_id;
@@ -120,7 +152,7 @@ const CategoryPage = () => {
                 }}
               >
                 <img
-                  src={`${ImgUrl}${cat.upload_image}`}
+                  src={`${ImgUrlcategory}${cat.upload_image}`}
                   alt={cat.category}
                   style={{ width: 45, height: 40, objectFit: "contain" }}
                 />
@@ -139,7 +171,15 @@ const CategoryPage = () => {
         </div>
 
         {/* RIGHT PRODUCTS */}
-        <div className="col-9 overflow-auto p-2">
+        <div
+          className="col-9 p-2"
+          style={{
+            height: "100%",
+            overflowY: "auto",
+            WebkitOverflowScrolling: "touch",
+          }}
+        >
+
 
           <h6 className="fw-semibold mb-2" style={{ color: "#87004f" }}>
             {selectedCategory?.category}

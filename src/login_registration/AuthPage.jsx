@@ -51,7 +51,7 @@ export default function AuthPage() {
 
       {/* PAGE BACKGROUND */}
       <div
-        className="min-vh-100 d-flex flex-column align-items-center justify-content-center"
+        className="vh-100 d-flex flex-column align-items-center justify-content-center"
         style={{
           background: "linear-gradient(180deg, #c7edd4 0%, #f0bfbf 100%)",
           fontFamily: "Inter, sans-serif",

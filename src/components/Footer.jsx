@@ -1,72 +1,54 @@
-import React, { useState, useEffect } from "react";
-import { FaHome, FaThLarge, FaUser } from "react-icons/fa";
+import React from "react";
+import { FaHome, FaShoppingBag, FaThLarge, FaUser } from "react-icons/fa";
 import { useNavigate, useLocation } from "react-router-dom";
 
 const Footer = () => {
-  const [active, setActive] = useState(0);
   const navigate = useNavigate();
   const location = useLocation();
 
   const menuItems = [
-    { icon: <FaHome />, label: "Home", path: "/home" },
-    { icon: <FaThLarge />, label: "Category", path: "/category" },
-    { icon: <FaUser />, label: "Profile", path: "/profile" },
+    { icon: <FaHome />, path: "/home" },
+    { icon: <FaThLarge />, path: "/category" },
+    { icon: <FaShoppingBag />, path: "/orderlist" },
+    { icon: <FaUser />, path: "/profile" },
   ];
-
-  // Sync active state with current route
-  useEffect(() => {
-    const currentIndex = menuItems.findIndex(
-      (item) => item.path === location.pathname
-    );
-    if (currentIndex !== -1) setActive(currentIndex);
-  }, [location.pathname]);
-
-  const handleClick = (index) => {
-    setActive(index);
-    navigate(menuItems[index].path);
-  };
 
   return (
     <div
-      className="d-flex justify-content-around align-items-center position-fixed bottom-0 w-100 shadow-sm"
+      className="position-fixed w-100 d-flex justify-content-around align-items-center"
       style={{
-        backgroundColor: "#FFE9E1",
+        bottom: 0,
         height: "60px",
-        borderTopLeftRadius: "15px",
-        borderTopRightRadius: "15px",
-        paddingBottom: "6px",
-        zIndex: 100,
+        paddingBottom: "env(safe-area-inset-bottom)", // ✅ Android nav safe
+        backgroundColor: "#FFE9E1",
+        borderTopLeftRadius: 16,
+        borderTopRightRadius: 16,
+        zIndex: 1000,
+        boxShadow: "0 -2px 10px rgba(0,0,0,0.1)",
       }}
     >
       {menuItems.map((item, index) => {
-        const isActive = index === active;
+        const isActive = location.pathname.startsWith(item.path);
+
         return (
           <div
             key={index}
-            className="d-flex justify-content-center align-items-center"
-            onClick={() => handleClick(index)}
+            onClick={() => navigate(item.path)}
             style={{
+              width: 44,
+              height: 44,
+              borderRadius: "50%",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
               cursor: "pointer",
-              position: "relative",
-              transition: "all 0.3s",
+              backgroundColor: isActive ? "#ff3b3b" : "transparent",
+              color: isActive ? "#fff" : "#ff3b3b",
+              fontSize: 20,
+              transition: "all 0.2s ease",
             }}
           >
-            <div
-              className="d-flex justify-content-center align-items-center"
-              style={{
-                width: "45px",
-                height: "45px",
-                borderRadius: "50%",
-                backgroundColor: isActive ? "#006a25" : "transparent",
-                color: isActive ? "#fff" : "#ff3b3b",
-                boxShadow: isActive ? "0 5px 15px rgba(0,0,0,0.3)" : "none",
-                fontSize: "22px",
-                transform: isActive ? "translateY(-10px)" : "translateY(0)",
-                transition: "all 0.3s ease-in-out",
-              }}
-            >
-              {item.icon}
-            </div>
+            {item.icon}
           </div>
         );
       })}

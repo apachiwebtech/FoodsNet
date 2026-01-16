@@ -111,27 +111,26 @@ const ChangePassword = () => {
       />
 
       {/* ================= HEADER ================= */}
-      <div
-        className="position-fixed text-center"
+         <div
+        className="position-fixed top-0 start-0 w-100 d-flex flex-column align-items-center"
         style={{
-          top: 0,
-          left: 0,
-          right: 0,
           background: "linear-gradient(135deg, #c7edd4, #f0bfbf)",
-          padding: "28px 0",
-          color: "#222",
-          borderBottomLeftRadius: 22,
-          borderBottomRightRadius: 22,
+          paddingTop: "calc(20px + env(safe-area-inset-top))", // safe area top5
+          paddingBottom: 16,
           zIndex: 1000,
           boxShadow: "0 4px 10px rgba(0,0,0,0.08)",
+          borderBottomLeftRadius: 22,
+          borderBottomRightRadius: 22,
         }}
       >
+        {/* Back Button */}
         <button
-          onClick={() => window.history.back()}
+           onClick={() => navigate(-1)}
           style={{
             position: "absolute",
-            top: 18,
             left: 16,
+            top: "50%", // vertically center
+            transform: "translateY(-50%)",
             width: 36,
             height: 36,
             borderRadius: "50%",
@@ -147,8 +146,24 @@ const ChangePassword = () => {
         >
           <FaArrowLeft />
         </button>
-        <h4 className="fw-bold m-0">Change Password</h4>
+
+        {/* Title */}
+        <h4
+          className="fw-bold m-0 text-center"
+          style={{
+            padding: "0 60px", // space for back button
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            fontSize: "1.1rem",
+          }}
+        >
+        Change Password
+        </h4>
       </div>
+
+      {/* Spacer div so content doesn’t overlap the fixed header */}
+      <div style={{ height: "calc(60px + env(safe-area-inset-top))" }} />
 
       {/* ================= FORM ================= */}
       <div className="container" style={{ paddingTop: 130 }}>
