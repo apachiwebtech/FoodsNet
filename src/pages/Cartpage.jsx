@@ -5,6 +5,10 @@ import { useNavigate } from "react-router-dom";
 import { FaArrowLeft, FaTrashAlt } from "react-icons/fa";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { Browser } from "@capacitor/browser";
+import { Capacitor } from "@capacitor/core";
+// import RazorpayCheckout from 'react-native-razorpay';
+
 
 const CartPage = () => {
   const navigate = useNavigate();
@@ -116,18 +120,20 @@ const CartPage = () => {
   );
 
   /* ================= PLACE ORDER ================= */
-  const placeOrder = async () => {
-    if (!customer.name || !customer.address || customer.paymode === "") {
-      toast.error("Please fill delivery details");
-      return;
-    }
+const placeOrder = async () => {
+  // 1️⃣ Validate customer info
+  if (!customer.name || !customer.address || customer.paymode === "") {
+    toast.error("Please fill delivery details");
+    return;
+  }
 
-    if (!customer.mobile || customer.mobile.length !== 10) {
-      toast.error("Please enter a valid 10-digit mobile number");
-      return;
-    }
+  if (!customer.mobile || customer.mobile.length !== 10) {
+    toast.error("Please enter a valid 10-digit mobile number");
+    return;
+  }
 
-
+  try {
+    // 2️⃣ Send order to backend
     const res = await fetch(`${BaseUrl}/backend.php`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -141,61 +147,248 @@ const CartPage = () => {
     });
 
     const data = await res.json();
+
     if (data.status !== "success") {
       toast.error(data.message || "Order failed");
       return;
     }
 
-    if (customer.paymode === 0) {
+    // 3️⃣ COD Payment
+    if (Number(customer.paymode) === 0) {
       toast.success("Order placed successfully (COD)");
       clearCart();
-      setTimeout(() => navigate("/payment-success"), 1500);
+
+      setTimeout(() => {
+        navigate("/payment-success", {
+          state: { order_no: data.order_no, amount: grandTotal },
+        });
+      }, 1500);
+
       return;
     }
 
-    const loaded = await loadRazorpayScript();
-    if (!loaded) {
-      toast.error("Razorpay failed to load");
-      return;
-    }
-
+    // 4️⃣ ONLINE PAYMENT (RAZORPAY)
     const options = {
-      key: "rzp_live_Rhs4osejOitr7c",
-      amount: grandTotal * 100,
+      key: "rzp_live_Rhs4osejOitr7c", // LIVE KEY
+      amount: grandTotal * 100, // paise
       currency: "INR",
       name: customer.name,
       description: `Order #${data.order_no}`,
-      order_id: data.razorpayOrderId,
+      image: "https://your-logo-url.png",
+      order_id: data.razorpayOrderId, // from backend
+
       prefill: {
         name: customer.name,
-        email: customer.email,
+        email: customer.email || "",
         contact: customer.mobile,
       },
-      handler: async (response) => {
-        const verify = await fetch(`${BaseUrl}/backend.php  `, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            razorpay_payment_id: response.razorpay_payment_id,
-            razorpay_order_id: response.razorpay_order_id,
-            razorpay_signature: response.razorpay_signature,
-            order_id: data.order_id,
-          }),
-        });
-        const result = await verify.json();
-        if (result.status === "success") {
-          toast.success("Payment successful");
-          clearCart();
-          setTimeout(() => navigate("/payment-success", { state: { order_no: data.order_no, amount: grandTotal } }), 1500);
-        } else {
-          toast.error("Payment verification failed");
+
+      theme: {
+        color: "#ff3b3b",
+      },
+
+      // ✅ Payment Success Handler
+      handler: async function (response) {
+        try {
+          const verifyRes = await fetch(`${BaseUrl}/backend.php`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              verifyPayment: true,
+              order_no: data.order_no,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_signature: response.razorpay_signature,
+            }),
+          });
+
+          const verifyData = await verifyRes.json();
+
+          if (verifyData.status === "success") {
+            toast.success("Payment successful 🎉");
+            clearCart();
+
+            setTimeout(() => {
+              navigate("/payment-success", {
+                state: {
+                  order_no: data.order_no,
+                  amount: grandTotal,
+                },
+              });
+            }, 1500);
+          } else {
+            toast.error("Payment verification failed");
+          }
+        } catch (err) {
+          console.error(err);
+          toast.error("Payment verification error");
         }
       },
-      theme: { color: "#ff3b3b" },
+
+      // ❌ Payment Cancelled
+      modal: {
+        ondismiss: function () {
+          toast.error("Payment cancelled");
+        },
+      },
     };
 
-    new window.Razorpay(options).open();
-  };
+    // 🔥 Open Razorpay Checkout
+    const rzp = new window.Razorpay(options);
+    rzp.open();
+  } catch (error) {
+    console.error(error);
+    toast.error("Something went wrong");
+  }
+};
+
+
+  // const placeOrder = async () => {
+  //   // 1️⃣ Validate customer info
+  //   if (!customer.name || !customer.address || customer.paymode === "") {
+  //     toast.error("Please fill delivery details");
+  //     return;
+  //   }
+  //   if (!customer.mobile || customer.mobile.length !== 10) {
+  //     toast.error("Please enter a valid 10-digit mobile number");
+  //     return;
+  //   }
+
+  //   try {
+  //     // 2️⃣ Send order to backend to create order
+  //     const res = await fetch(`${BaseUrl}/backend.php`, {
+  //       method: "POST",
+  //       headers: { "Content-Type": "application/json" },
+  //       body: JSON.stringify({
+  //         placeOrder: true,
+  //         customer,
+  //         agent_id,
+  //         cart: quantities,
+  //         total: grandTotal,
+  //       }),
+  //     });
+
+  //     const data = await res.json();
+
+  //     if (data.status !== "success") {
+  //       toast.error(data.message || "Order failed");
+  //       return;
+  //     }
+
+  //     // 3️⃣ COD payment
+  //     if (Number(customer.paymode) === 0) {
+  //       toast.success("Order placed successfully (COD)");
+  //       clearCart();
+  //       setTimeout(
+  //         () =>
+  //           navigate("/payment-success", {
+  //             state: { order_no: data.order_no, amount: grandTotal },
+  //           }),
+  //         1500
+  //       );
+  //       return;
+  //     }
+
+  //     // 4️⃣ Razorpay payment
+  //     const loaded = await loadRazorpayScript();
+  //     if (!loaded) {
+  //       toast.error("Razorpay failed to load");
+  //       return;
+  //     }
+
+
+
+  //     // 5️⃣ Mobile (Capacitor) → open hosted Razorpay checkout page
+  //     // if (Capacitor.isNativePlatform()) {
+  //     // const params = new URLSearchParams({
+  //     //   key: data.razorpayKey,
+  //     //   amount: (grandTotal * 100).toString(),
+  //     //   name: customer.name,
+  //     //   email: customer.email,
+  //     //   contact: customer.mobile,
+  //     //   order_id: data.razorpayOrderId,
+  //     //   local_order_id: data.order_id,
+  //     //   order_no: data.order_no,
+  //     //   backend: `${BaseUrl}/backend.php`,
+  //     // });
+
+  //     // // Replace with your server path to razorpay_checkout.php
+  //     // const checkoutUrl = `https://aryafoods.net/aryafoodapp/razorpay_checkout.php?${params.toString()}`;
+  //     // await Browser.open({ url: checkoutUrl });
+
+  //     // const listener = Browser.addListener("browserPageLoaded", async (info) => {
+  //     //   const url = info.url;
+
+  //     //   if (url.startsWith("capacitor://")) {
+  //     //     alert('if')
+  //     //     await Browser.close(); // Auto-close the in-app browser
+
+  //     //     if (url === "capacitor://payment-success") alert("Payment Success");
+  //     //     else if (url === "capacitor://payment-fail") alert("Payment Failed");
+  //     //     else if (url === "capacitor://payment-cancel") alert("Payment Cancelled");
+
+  //     //     listener.remove();
+  //     //   }
+  //     // });
+
+
+  //     // return;
+  //     // }
+  //       // else{
+
+  //         const options = {
+  //         key: "rzp_live_Rhs4osejOitr7c",
+  //         amount: grandTotal * 100,
+  //         currency: "INR",
+  //         name: customer.name,
+  //         description: `Order #${data.order_no}`,
+  //         order_id: data.razorpayOrderId,
+  //         prefill: {
+  //           name: customer.name,
+  //           email: customer.email,
+  //           contact: customer.mobile,
+  //         },
+  //         theme: { color: "#ff3b3b" },
+  //       };
+  //       // 6️⃣ Web/Desktop → Razorpay modal
+  //       const rzp = new window.Razorpay({
+  //         ...options,
+  //         handler: async (response) => {
+  //           // Call backend to verify payment
+  //           const verify = await fetch(`${BaseUrl}/backend.php`, {
+  //             method: "POST",
+  //             headers: { "Content-Type": "application/json" },
+  //             body: JSON.stringify({
+  //               razorpay_payment_id: response.razorpay_payment_id,
+  //               razorpay_order_id: response.razorpay_order_id,
+  //               razorpay_signature: response.razorpay_signature,
+  //               order_id: data.order_id,
+  //             }),
+  //           });
+  //           const result = await verify.json();
+  //           if (result.status === "success") {
+  //             toast.success("Payment successful");
+  //             clearCart();
+  //             setTimeout(
+  //               () =>
+  //                 navigate("/payment-success", {
+  //                   state: { order_no: data.order_no, amount: grandTotal },
+  //                 }),
+  //               1500
+  //             );
+  //           } else {
+  //             toast.error("Payment verification failed");
+  //           }
+  //         },
+  //       });
+
+  //       rzp.open();
+  //     }
+  //   } catch (error) {
+  //     console.error(error);
+  //     toast.error("Something went wrong");
+  //   }
+  // };
 
   if (loading) return <p className="text-center mt-5">Loading cart...</p>;
 
@@ -214,57 +407,57 @@ const CartPage = () => {
 
       {/* ================= HEADER ================= */}
       <div
-  className="position-fixed text-center"
-  style={{
-    top: 0,
-    left: 0,
-    right: 0,
-    background: "linear-gradient(135deg, #c7edd4, #f0bfbf)",
-    paddingTop: "calc(12px + env(safe-area-inset-top))", // ✅ safe area
-    paddingBottom: 18,
-    borderBottomLeftRadius: 22,
-    borderBottomRightRadius: 22,
-    zIndex: 1000,
-    boxShadow: "0 2px 6px rgba(0,0,0,0.1)", // optional shadow
-  }}
->
-  {/* Back Button */}
-  <button
-    onClick={() => navigate(-1)}
-    style={{
-      position: "absolute",
-      left: 16,
-      top: "50%",
-      transform: "translateY(-50%)",
-      width: 36,
-      height: 36,
-      borderRadius: "50%",
-      background: "#fff",
-      color: "#ff3b3b",
-      border: "none",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      zIndex: 1010,
-    }}
-  >
-    <FaArrowLeft />
-  </button>
+        className="position-fixed text-center"
+        style={{
+          top: 0,
+          left: 0,
+          right: 0,
+          background: "linear-gradient(135deg, #c7edd4, #f0bfbf)",
+          paddingTop: "calc(12px + env(safe-area-inset-top))", // ✅ safe area
+          paddingBottom: 18,
+          borderBottomLeftRadius: 22,
+          borderBottomRightRadius: 22,
+          zIndex: 1000,
+          boxShadow: "0 2px 6px rgba(0,0,0,0.1)", // optional shadow
+        }}
+      >
+        {/* Back Button */}
+        <button
+          onClick={() => navigate(-1)}
+          style={{
+            position: "absolute",
+            left: 16,
+            top: "50%",
+            transform: "translateY(-50%)",
+            width: 36,
+            height: 36,
+            borderRadius: "50%",
+            background: "#fff",
+            color: "#ff3b3b",
+            border: "none",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 1010,
+          }}
+        >
+          <FaArrowLeft />
+        </button>
 
-  {/* Title */}
-  <h4
-    className="m-0 fw-bold"
-    style={{
-      padding: "0 70px", // make space for back button
-      whiteSpace: "nowrap",
-      overflow: "hidden",
-      textOverflow: "ellipsis",
-      fontSize: 16,
-    }}
-  >
-    Shopping Cart
-  </h4>
-</div>
+        {/* Title */}
+        <h4
+          className="m-0 fw-bold"
+          style={{
+            padding: "0 70px", // make space for back button
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            fontSize: 16,
+          }}
+        >
+          Shopping Cart
+        </h4>
+      </div>
 
 
       <div className="container" style={{ paddingTop: 95, paddingBottom: 80 }}>
@@ -379,6 +572,7 @@ const CartPage = () => {
                         mobile.includes(clientSearch)
                       );
                     })
+                    .slice(0, 10)
                     .map((c, i) => {
                       const name = typeof c === "string" ? c : c.client_name;
                       const mobile = typeof c === "string" ? "" : c.client_mobile;
@@ -484,7 +678,7 @@ const CartPage = () => {
               />
 
               {/* Address */}
-              <label className="fw-semibold mb-1">Delivery Address</label>
+              <label className="fw-semibold mb-1">Delivery Address <span className="small" style={{ fontSize: "10px" }}>(Please mention state city and pincode)</span></label>
               <textarea
                 className="form-control mb-3"
                 placeholder="Please mention state city and pincode"

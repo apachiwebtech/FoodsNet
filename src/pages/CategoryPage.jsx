@@ -1,86 +1,115 @@
 import React, { useEffect, useState } from "react";
-import Footer from "../components/Footer";
-import { FaSearch, FaArrowLeft } from "react-icons/fa";
-import { useCart } from "../components/context/CartContext";
 import { useNavigate } from "react-router-dom";
-import { BaseUrl, ImgUrl, ImgUrlcategory } from "../baseURL";
+import { FaArrowLeft, FaSearch } from "react-icons/fa";
+import { useCart } from "../components/context/CartContext";
+import Footer from "../components/Footer";
 import FloatingCartButton from "./FloatingCartButton";
+import { BaseUrl, ImgUrl, ImgUrlcategory } from "../baseURL";
 
 const CategoryPage = () => {
+  const [vendors, setVendors] = useState([]);
   const [categories, setCategories] = useState([]);
-  const [selectedCategory, setSelectedCategory] = useState(null);
+  const [selectedVendor, setSelectedVendor] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("");
   const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [menus, setMenus] = useState([]);
+  const [activeMenu, setActiveMenu] = useState("All");
   const [searchTerm, setSearchTerm] = useState("");
+  const [loading, setLoading] = useState(true);
 
-  const { quantities, increaseQty, decreaseQty } = useCart();
   const navigate = useNavigate();
+  const { quantities, increaseQty, decreaseQty } = useCart();
 
-  /* FETCH CATEGORIES */
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const res = await fetch(`${BaseUrl}/backend.php`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ fetchCategories: true }),
-        });
-        const data = await res.json();
-        if (data.status === "success") {
-          setCategories(data.categories);
-          setSelectedCategory(data.categories[0]);
-        }
-      } catch (err) {
-        console.error(err);
+  /* ================= FETCH VENDORS ================= */
+  const fetchVendors = async () => {
+    try {
+      const res = await fetch(`${BaseUrl}/backend.php`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fetchVendors: true,
+          userId: localStorage.getItem("user_id"),
+        }),
+      });
+      const data = await res.json();
+      if (data.status === "success") {
+        setVendors(data.vendors);
+        const ids = data.vendors.map((v) => v.id).join(",");
+        setSelectedVendor(ids);
+        localStorage.setItem("vendor_ids", ids);
+        fetchCategories(ids);
       }
-    };
-    fetchCategories();
-  }, []);
-
-  /* FETCH PRODUCTS */
-  useEffect(() => {
-    if (!selectedCategory) return;
-    setLoading(true);
-
-    const fetchProducts = async () => {
-      try {
-        const res = await fetch(`${BaseUrl}/backend.php`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            fetchProducts: true,
-            category_id: selectedCategory.category_id,
-          }),
-        });
-        const data = await res.json();
-        setProducts(data.status === "success" ? data.products : []);
-      } catch (err) {
-        setProducts([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProducts();
-  }, [selectedCategory]);
-
-  const goToProduct = (product) => {
-    navigate(`/product/${product.product_id}`);
+    } catch (err) {
+      console.error(err);
+    }
   };
 
+  /* ================= FETCH CATEGORIES ================= */
+  const fetchCategories = async (vendorIds) => {
+    try {
+      const res = await fetch(`${BaseUrl}/backend.php`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fetchCategories: true,
+          vendor_id: vendorIds,
+        }),
+      });
+      const data = await res.json();
+      if (data.status === "success") {
+        setCategories(data.categories);
+        if (data.categories.length > 0) {
+          setSelectedCategory(data.categories[0].category_id);
+          setActiveMenu(data.categories[0].category);
+          fetchProducts(vendorIds, data.categories[0].category_id);
+        }
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  /* ================= FETCH PRODUCTS ================= */
+  const fetchProducts = async (vendorId, categoryId) => {
+    setLoading(true);
+    try {
+      const res = await fetch(`${BaseUrl}/backend.php`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fetchProducts: true,
+          vendor_id: vendorId,
+          category_id: categoryId,
+        }),
+      });
+      const data = await res.json();
+      setProducts(data.status === "success" ? data.products : []);
+    } catch (err) {
+      setProducts([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchVendors();
+  }, []);
+
+  /* ================= HANDLE CATEGORY CHANGE ================= */
+  const handleCategoryChange = (catId, label) => {
+    setSelectedCategory(catId);
+    setActiveMenu(label);
+    fetchProducts(selectedVendor, catId);
+  };
+
+  const filteredProducts = products.filter((p) =>
+    p.title.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   return (
-    <div
-      className="container-fluid p-0"
-      style={{
-        background: "#f8f9fa",
-        height: "100vh",
-        overflow: "hidden",
-      }}
-    >
-
-
+    <div className="bg-light min-vh-100">
       {/* HEADER */}
-    <div
+      <div
   className="px-3 pt-3 pb-3 bg-white"
   style={{
     paddingTop: "calc(12px + env(safe-area-inset-top))",
@@ -111,80 +140,64 @@ const CategoryPage = () => {
   </div>
 </div>
 
-
-      {/* BODY */}
-      <div
-        className="row g-0 mt-2"
-        style={{
-          height: "calc(100vh - 150px)", // header + footer height
-        }}
-      >
-
-
-        {/* LEFT CATEGORY LIST (HOMEPAGE COLORS) */}
-        <div
-          className="col-3 border-end"
-          style={{
-            height: "100%",
-            overflowY: "auto",
-            WebkitOverflowScrolling: "touch",
-          }}
-        >
-
-          {categories.map((cat) => {
-            const isActive =
-              selectedCategory?.category_id === cat.category_id;
-
-            return (
-              <div
-                key={cat.category_id}
-                onClick={() => setSelectedCategory(cat)}
-                className="text-center p-2"
-                style={{
-                  cursor: "pointer",
-                  borderRadius: 12,
-                  margin: 6,
-                  background: isActive ? "#ffe9e1" : "transparent",
-                  boxShadow: isActive
-                    ? "0 4px 10px rgba(135,0,79,0.15)"
-                    : "none",
-                  border: isActive ? "1px solid #f3c6d3" : "1px solid transparent",
-                }}
-              >
-                <img
-                  src={`${ImgUrlcategory}${cat.upload_image}`}
-                  alt={cat.category}
-                  style={{ width: 45, height: 40, objectFit: "contain" }}
-                />
+      {/* MAIN BODY */}
+      <div className="container-fluid mt-3">
+        <div className="row">
+          {/* LEFT CATEGORY LIST */}
+          
+          <div
+            className="col-3"
+            style={{
+              overflowY: "auto",
+              maxHeight: "calc(100vh - 120px)",
+            }}
+          >
+            {categories.map((cat) => {
+              const isActive = selectedCategory === cat.category_id;
+              return (
                 <div
+                  key={cat.category_id}
+                  className="text-center p-2 mb-2"
                   style={{
-                    fontSize: 12,
-                    fontWeight: 600,
-                    color: isActive ? "#87004f" : "#666",
+                    cursor: "pointer",
+                    borderRadius: 12,
+                    background: isActive ? "#ffe9e1" : "transparent",
+                    border: isActive ? "1px solid #f3c6d3" : "1px solid transparent",
+                    boxShadow: isActive ? "0 4px 10px rgba(135,0,79,0.15)" : "none",
                   }}
+                  onClick={() => handleCategoryChange(cat.category_id, cat.category)}
                 >
-                  {cat.category}
+                  <img
+                    src={`${ImgUrlcategory}${cat.upload_image}`}
+                    alt={cat.category}
+                    style={{ width: 45, height: 40, objectFit: "contain" }}
+                  />
+                  <div
+                    style={{
+                      fontSize: 12,
+                      fontWeight: 600,
+                      color: isActive ? "#87004f" : "#666",
+                    }}
+                  >
+                    {cat.category}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
 
-        {/* RIGHT PRODUCTS */}
-        <div
-          className="col-9 p-2"
-          style={{
-            height: "100%",
-            overflowY: "auto",
-            WebkitOverflowScrolling: "touch",
-          }}
-        >
-
-
-          <h6 className="fw-semibold mb-2" style={{ color: "#87004f" }}>
-            {selectedCategory?.category}
-          </h6>
-          {/* SEARCH BAR */}
+          {/* RIGHT PRODUCTS */}
+          <div
+            className="col-9"
+            style={{
+              overflowY: "auto",
+              maxHeight: "calc(100vh - 120px)",
+            }}
+          >
+            <h6 className="fw-semibold mb-2" style={{ color: "#87004f" }}>
+              {activeMenu}
+            </h6>
+            {/* SEARCH BAR */}
           <div
             className="input-group mb-2"
             style={{
@@ -220,18 +233,17 @@ const CategoryPage = () => {
               </span>
             )}
           </div>
-          {loading ? (
-            <p className="text-center text-muted">Loading...</p>
-          ) : (
-            <div className="row g-2">
-              {products
-                .filter((p) =>
-                  p.title.toLowerCase().includes(searchTerm.toLowerCase())
-                )
-                .map((product) => {
+
+            {loading ? (
+              <p className="text-center text-muted">Loading...</p>
+            ) : filteredProducts.length === 0 ? (
+              <p className="text-center text-muted">No products found</p>
+            ) : (
+              <div className="row g-2">
+                {filteredProducts.map((product) => {
                   const qty = quantities[product.product_id] || 0;
                   return (
-                    <div key={product.product_id} className="col-6">
+                    <div key={product.product_id} className="col-6 col-md-4">
                       <div className="card shadow-sm h-100">
                         <img
                           src={`${ImgUrl}${product.upload_image}`}
@@ -242,26 +254,20 @@ const CategoryPage = () => {
                             objectFit: "contain",
                             cursor: "pointer",
                           }}
-                          onClick={() => goToProduct(product)}
+                          onClick={() => navigate(`/product/${product.product_id}`)}
                         />
-
                         <div className="card-body p-2 text-center">
                           <h6
                             className="mb-1"
                             style={{ fontSize: 13, cursor: "pointer" }}
-                            onClick={() => goToProduct(product)}
+                            onClick={() => navigate(`/product/${product.product_id}`)}
                           >
                             {product.title}
                           </h6>
-
                           <div className="text-muted" style={{ fontSize: 11 }}>
                             {product.vendor_name}
                           </div>
-
-                          <div className="fw-bold mt-1">
-                            ₹{product.price}
-                          </div>
-
+                          <div className="fw-bold mt-1">₹{product.price}</div>
                           {qty === 0 ? (
                             <button
                               className="btn btn-sm btn-outline-danger w-100 mt-2"
@@ -291,8 +297,9 @@ const CategoryPage = () => {
                     </div>
                   );
                 })}
-            </div>
-          )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

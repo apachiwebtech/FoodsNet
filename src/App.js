@@ -5,7 +5,7 @@ import {
   Navigate,
   useNavigate,
 } from "react-router-dom";
-import React, { useEffect} from "react";
+import React, { useEffect } from "react";
 import "./App.css";
 import AuthPage from "./login_registration/AuthPage";
 import Homepage from "./pages/Homepage";
@@ -24,6 +24,8 @@ import PaymentSuccess from "./pages/PaymentSuccess";
 import BackButtonHandler from "./BackButtonHandler";
 import { Capacitor } from "@capacitor/core";
 import { StatusBar } from "@capacitor/status-bar";
+import CommissionDashboard from "./pages/CommissionDashboard";
+import UrlListener from "./UrlListener";
 // 🔒 Protect pages (require login)
 const ProtectedRoute = ({ children }) => {
   const user = localStorage.getItem("user_id");
@@ -37,14 +39,15 @@ const PreventAuthAccess = ({ children }) => {
 };
 
 function App() {
-useEffect(() => {
-  if (Capacitor.isNativePlatform()) {
-    StatusBar.setOverlaysWebView({ overlay: false }); // solid bar
-    StatusBar.setBackgroundColor({ color: "#000000" }); // always black
-    // StatusBar.setStyle({ style: "LIGHT" }); // icons/text white
-  }
-}, []);
-
+  
+  
+  useEffect(() => {
+    if (Capacitor.isNativePlatform()) {
+      StatusBar.setOverlaysWebView({ overlay: false }); // solid bar
+      StatusBar.setBackgroundColor({ color: "#000000" }); // always black
+      StatusBar.setStyle({ style: "DARK" }); // icons/text white
+    }
+  }, []);
 
 
   return (
@@ -117,6 +120,15 @@ useEffect(() => {
             element={
               <ProtectedRoute>
                 <OrderDetails />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/commission"
+            element={
+              <ProtectedRoute>
+                <CommissionDashboard />
               </ProtectedRoute>
             }
           />

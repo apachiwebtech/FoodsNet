@@ -2,6 +2,7 @@ import React from "react";
 import { FaHome, FaShoppingBag, FaThLarge, FaUser } from "react-icons/fa";
 import { useNavigate, useLocation } from "react-router-dom";
 
+
 const Footer = () => {
   const navigate = useNavigate();
   const location = useLocation();

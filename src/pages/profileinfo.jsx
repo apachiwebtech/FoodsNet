@@ -111,15 +111,11 @@ const ProfileInfo = () => {
 
       {/* ================= HEADER ================= */}
      <div
-  className="position-fixed text-center"
+  className="w-100 d-flex align-items-center position-sticky top-0 px-3"
   style={{
-    top: 0,
-    left: 0,
-    right: 0,
     background: "linear-gradient(135deg, #c7edd4, #f0bfbf)",
-    paddingTop: "calc(28px + env(safe-area-inset-top))", // <-- add safe area
-    paddingBottom: 28,
-    color: "#222",
+    paddingTop: "calc(12px + env(safe-area-inset-top))",
+    paddingBottom: 12,
     borderBottomLeftRadius: 22,
     borderBottomRightRadius: 22,
     zIndex: 1000,
@@ -127,32 +123,30 @@ const ProfileInfo = () => {
   }}
 >
   <button
-     onClick={() => navigate(-1)}
+    onClick={() => navigate(-1)}
+    className="d-flex align-items-center justify-content-center"
     style={{
-      position: "absolute",
-      top: "calc(18px + env(safe-area-inset-top))", // <-- safe area
-      left: 16,
       width: 36,
       height: 36,
       borderRadius: "50%",
       border: "none",
       background: "#fff",
       color: "#ff3b3b",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
       boxShadow: "0 3px 8px rgba(0,0,0,0.12)",
       cursor: "pointer",
     }}
   >
     <FaArrowLeft />
   </button>
-  <h4 className="fw-bold m-0">Profile Info</h4>
+
+  <h4 className="mb-0 fw-semibold text-dark text-center text-truncate" style={{ padding: "0 50px" }}>
+    Profile Info
+  </h4>
 </div>
 
 
       {/* ================= FORM ================= */}
-      <div className="container" style={{ paddingTop: 100 }}>
+      <div className="container" style={{ paddingTop: 10 }}>
         <form
           onSubmit={handleSubmit}
           className="bg-white p-4 rounded-4 shadow-sm"
