@@ -1,11 +1,47 @@
-import React from "react";
+import React, { useEffect, useEffectEvent, useInsertionEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { FaCheckCircle } from "react-icons/fa";
+import { Browser } from "@capacitor/browser";
+import { BaseUrl } from "../baseURL";
+import { useCart } from "../components/context/CartContext";
 
 const PaymentSuccess = () => {
   const navigate = useNavigate();
+  const { clearCart } = useCart();
   const location = useLocation();
-  const { order_no, amount } = location.state || {};
+  const [orderdetail, setorderdetail] = useState([])
+  const openReceipt = async (order_no) => {
+    const receiptUrl = `https://aryafoods.net/receipt_single_app.php?o=${order_no}`;
+    await Browser.open({ url: receiptUrl, windowName: "_blank" });
+  };
+
+  const checkpayment = () => {
+    let order_id = localStorage.getItem('orderid')
+    if(!order_id){
+      navigate('/home')
+    }
+    fetch(`${BaseUrl}/backend.php`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fetchorderdet: true, orderid: order_id }),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        setorderdetail(data)
+        clearCart()
+        localStorage.removeItem('orderid')
+        localStorage.removeItem('datafromorder')
+        localStorage.removeItem('cart_show_btn')
+        localStorage.removeItem('cart_btn_small')
+        localStorage.removeItem('cart_quantities')
+      })
+      .finally(() => "");
+  }
+
+  useEffect(() => {
+    checkpayment();
+  }, [])
+
 
   return (
     <div
@@ -20,28 +56,36 @@ const PaymentSuccess = () => {
       <FaCheckCircle size={80} color="#28a745" className="mb-3" />
       <h2 className="mb-2">Payment Successful!</h2>
 
-      {order_no && (
+      {orderdetail.order_no && (
         <p>
-          <strong>Order Number:</strong> {order_no}
+          <strong>Order Number:</strong> {orderdetail.order_no}
         </p>
       )}
 
-      {amount && (
+      {orderdetail.total_amount && (
         <p>
-          <strong>Amount Paid:</strong> ₹{amount}
+          <strong>Amount:</strong> ₹{orderdetail.total_amount}
         </p>
       )}
 
       <p className="mb-3">
         Thank you for your order. Your payment has been verified successfully.
       </p>
-
-      <button
-        className="btn btn-success"
-        onClick={() => navigate("/")}
-      >
-        Go to Homepage
-      </button>
+      <div>
+        <button
+          className="btn btn-success "
+          style={{ marginRight: '12px' }}
+          onClick={() => navigate("/")}
+        >
+          Go to Homepage
+        </button>
+        <button
+          className="btn btn-success"
+          onClick={() => openReceipt(orderdetail.order_no)}
+        >
+          View Receipt
+        </button>
+      </div>
     </div>
   );
 };

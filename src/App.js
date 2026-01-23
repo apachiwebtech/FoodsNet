@@ -23,9 +23,11 @@ import ChangePassword from "./pages/changepassword";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import BackButtonHandler from "./BackButtonHandler";
 import { Capacitor } from "@capacitor/core";
-import { StatusBar } from "@capacitor/status-bar";
+import { App as CapApp } from "@capacitor/app";
+import { StatusBar, Style } from "@capacitor/status-bar";
 import CommissionDashboard from "./pages/CommissionDashboard";
-import UrlListener from "./UrlListener";
+import About from "./pages/About ";
+import DeepLinkHandler from "./DeepLinkHandler";
 // 🔒 Protect pages (require login)
 const ProtectedRoute = ({ children }) => {
   const user = localStorage.getItem("user_id");
@@ -38,23 +40,47 @@ const PreventAuthAccess = ({ children }) => {
   return user ? <Navigate to="/home" replace /> : children;
 };
 
+
+
+
 function App() {
   
   
-  useEffect(() => {
-    if (Capacitor.isNativePlatform()) {
-      StatusBar.setOverlaysWebView({ overlay: false }); // solid bar
-      StatusBar.setBackgroundColor({ color: "#000000" }); // always black
-      StatusBar.setStyle({ style: "DARK" }); // icons/text white
+
+
+useEffect(() => {
+  if (!Capacitor.isNativePlatform()) return;
+
+  const applyStatusBar = (isDark) => {
+    StatusBar.setOverlaysWebView({ overlay: false });
+
+    if (isDark) {
+      // Dark mode → dark bg + white icons
+      StatusBar.setBackgroundColor({ color: "#000000" });
+      StatusBar.setStyle({ style: Style.Dark });
+    } else {
+      // Light mode → light bg + dark icons
+      StatusBar.setBackgroundColor({ color: "#ffffff" });
+      StatusBar.setStyle({ style: Style.Light });
     }
-  }, []);
+  };
+
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
+  const listener = (e) => applyStatusBar(e.matches);
+
+  applyStatusBar(media.matches);
+  media.addEventListener("change", listener);
+
+  return () => media.removeEventListener("change", listener);
+}, []);
+
 
 
   return (
     <div style={{ width: "100%" }}>
       <BrowserRouter>
         <BackButtonHandler />
-
+      <DeepLinkHandler />
         <Routes>
           {/* Login Page */}
           <Route
@@ -84,6 +110,14 @@ function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/About"
+            element={
+              <ProtectedRoute>
+                <About/>
+              </ProtectedRoute>
+            }
+          />
 
           <Route
             path="/profile"
@@ -93,9 +127,9 @@ function App() {
               </ProtectedRoute>
             }
           />
-          <Route path="/profile-info" element={<ProfileInfo />} />
-          <Route path="/change-password" element={<ChangePassword />} />
-          <Route path="/payment-success" element={<PaymentSuccess />} />
+          <Route path="/profileinfo" element={<ProfileInfo />} />
+          <Route path="/changepassword" element={<ChangePassword />} />
+          <Route path="/paymentsuccess" element={<PaymentSuccess />} />
 
           <Route
             path="/cartpage"

@@ -12,14 +12,14 @@ import { Capacitor } from "@capacitor/core";
 
 const CartPage = () => {
   const navigate = useNavigate();
-  const { quantities, increaseQty, decreaseQty, removeFromCart, clearCart } =
-    useCart();
-
+  const { quantities, increaseQty, decreaseQty, removeFromCart, clearCart } = useCart();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [clients, setClients] = useState([]);
   const [clientSearch, setClientSearch] = useState("");
   const [showClientList, setShowClientList] = useState(false);
+  const [setsetpaymet, setsetsetpaymet] = useState(false);
+
 
   const agent_id = localStorage.getItem("user_id");
 
@@ -30,6 +30,9 @@ const CartPage = () => {
     address: "",
     paymode: "",
   });
+
+
+
 
   /* ================= PAYMENT MODE HANDLER ================= */
   const handlePayMode = (mode) => {
@@ -51,6 +54,14 @@ const CartPage = () => {
 
   /* ================= CART ITEMS ================= */
   useEffect(() => {
+
+    //clean on load only
+    if (!setsetpaymet) {
+      localStorage.removeItem('orderid')
+      localStorage.removeItem('datafromorder')
+    }
+
+
     if (Object.keys(quantities).length === 0) {
       setItems([]);
       setLoading(false);
@@ -119,276 +130,121 @@ const CartPage = () => {
     0
   );
 
-  /* ================= PLACE ORDER ================= */
-const placeOrder = async () => {
-  // 1️⃣ Validate customer info
-  if (!customer.name || !customer.address || customer.paymode === "") {
-    toast.error("Please fill delivery details");
-    return;
-  }
 
-  if (!customer.mobile || customer.mobile.length !== 10) {
-    toast.error("Please enter a valid 10-digit mobile number");
-    return;
-  }
 
-  try {
-    // 2️⃣ Send order to backend
-    const res = await fetch(`${BaseUrl}/backend.php`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        placeOrder: true,
-        customer,
-        agent_id,
-        cart: quantities,
-        total: grandTotal,
-      }),
-    });
-
-    const data = await res.json();
-
-    if (data.status !== "success") {
-      toast.error(data.message || "Order failed");
+  const placeOrder = async () => {
+    // 1️⃣ Validate customer info
+    if (!customer.name || !customer.address || customer.paymode === "") {
+      toast.error("Please fill delivery details");
+      return;
+    }
+    if (!customer.mobile || customer.mobile.length !== 10) {
+      toast.error("Please enter a valid 10-digit mobile number");
       return;
     }
 
-    // 3️⃣ COD Payment
-    if (Number(customer.paymode) === 0) {
-      toast.success("Order placed successfully (COD)");
-      clearCart();
+    try {
+      let data = null;
 
-      setTimeout(() => {
-        navigate("/payment-success", {
-          state: { order_no: data.order_no, amount: grandTotal },
+      const orderid = localStorage.getItem("orderid");
+
+      if (!orderid) {
+        const res = await fetch(`${BaseUrl}/backend.php`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            placeOrder: true,
+            customer,
+            agent_id,
+            cart: quantities,
+            total: grandTotal,
+            userId: localStorage.getItem("user_id"),
+          }),
         });
-      }, 1500);
 
-      return;
-    }
+        data = await res.json();
 
-    // 4️⃣ ONLINE PAYMENT (RAZORPAY)
-    const options = {
-      key: "rzp_live_Rhs4osejOitr7c", // LIVE KEY
-      amount: grandTotal * 100, // paise
-      currency: "INR",
-      name: customer.name,
-      description: `Order #${data.order_no}`,
-      image: "https://your-logo-url.png",
-      order_id: data.razorpayOrderId, // from backend
-
-      prefill: {
-        name: customer.name,
-        email: customer.email || "",
-        contact: customer.mobile,
-      },
-
-      theme: {
-        color: "#ff3b3b",
-      },
-
-      // ✅ Payment Success Handler
-      handler: async function (response) {
-        try {
-          const verifyRes = await fetch(`${BaseUrl}/backend.php`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              verifyPayment: true,
-              order_no: data.order_no,
-              razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_order_id: response.razorpay_order_id,
-              razorpay_signature: response.razorpay_signature,
-            }),
-          });
-
-          const verifyData = await verifyRes.json();
-
-          if (verifyData.status === "success") {
-            toast.success("Payment successful 🎉");
-            clearCart();
-
-            setTimeout(() => {
-              navigate("/payment-success", {
-                state: {
-                  order_no: data.order_no,
-                  amount: grandTotal,
-                },
-              });
-            }, 1500);
-          } else {
-            toast.error("Payment verification failed");
-          }
-        } catch (err) {
-          console.error(err);
-          toast.error("Payment verification error");
+        if (data.status !== "success") {
+          toast.error(data.message || "Order failed");
+          return;
         }
-      },
 
-      // ❌ Payment Cancelled
-      modal: {
-        ondismiss: function () {
-          toast.error("Payment cancelled");
-        },
-      },
-    };
-
-    // 🔥 Open Razorpay Checkout
-    const rzp = new window.Razorpay(options);
-    rzp.open();
-  } catch (error) {
-    console.error(error);
-    toast.error("Something went wrong");
-  }
-};
-
-
-  // const placeOrder = async () => {
-  //   // 1️⃣ Validate customer info
-  //   if (!customer.name || !customer.address || customer.paymode === "") {
-  //     toast.error("Please fill delivery details");
-  //     return;
-  //   }
-  //   if (!customer.mobile || customer.mobile.length !== 10) {
-  //     toast.error("Please enter a valid 10-digit mobile number");
-  //     return;
-  //   }
-
-  //   try {
-  //     // 2️⃣ Send order to backend to create order
-  //     const res = await fetch(`${BaseUrl}/backend.php`, {
-  //       method: "POST",
-  //       headers: { "Content-Type": "application/json" },
-  //       body: JSON.stringify({
-  //         placeOrder: true,
-  //         customer,
-  //         agent_id,
-  //         cart: quantities,
-  //         total: grandTotal,
-  //       }),
-  //     });
-
-  //     const data = await res.json();
-
-  //     if (data.status !== "success") {
-  //       toast.error(data.message || "Order failed");
-  //       return;
-  //     }
-
-  //     // 3️⃣ COD payment
-  //     if (Number(customer.paymode) === 0) {
-  //       toast.success("Order placed successfully (COD)");
-  //       clearCart();
-  //       setTimeout(
-  //         () =>
-  //           navigate("/payment-success", {
-  //             state: { order_no: data.order_no, amount: grandTotal },
-  //           }),
-  //         1500
-  //       );
-  //       return;
-  //     }
-
-  //     // 4️⃣ Razorpay payment
-  //     const loaded = await loadRazorpayScript();
-  //     if (!loaded) {
-  //       toast.error("Razorpay failed to load");
-  //       return;
-  //     }
+        if (Number(customer.paymode) === 0) {
+          localStorage.setItem("paytype", customer.paymode);
+        }else{
+          localStorage.setItem("paytype", customer.paymode);
+        }
+        localStorage.setItem("orderid", data.order_id);
+        localStorage.setItem("datafromorder", JSON.stringify(data));
+        setsetsetpaymet(true);
+      } else {
+        data = JSON.parse(localStorage.getItem("datafromorder"));
+      }
 
 
 
-  //     // 5️⃣ Mobile (Capacitor) → open hosted Razorpay checkout page
-  //     // if (Capacitor.isNativePlatform()) {
-  //     // const params = new URLSearchParams({
-  //     //   key: data.razorpayKey,
-  //     //   amount: (grandTotal * 100).toString(),
-  //     //   name: customer.name,
-  //     //   email: customer.email,
-  //     //   contact: customer.mobile,
-  //     //   order_id: data.razorpayOrderId,
-  //     //   local_order_id: data.order_id,
-  //     //   order_no: data.order_no,
-  //     //   backend: `${BaseUrl}/backend.php`,
-  //     // });
 
-  //     // // Replace with your server path to razorpay_checkout.php
-  //     // const checkoutUrl = `https://aryafoods.net/aryafoodapp/razorpay_checkout.php?${params.toString()}`;
-  //     // await Browser.open({ url: checkoutUrl });
+      // 3️⃣ COD payment
+      if (Number(customer.paymode) === 0) {
+        toast.success("Order placed successfully (COD)");
+        clearCart();
+        setTimeout(
+          () =>
+            navigate("/paymentsuccess", {
+              state: { order_no: data.order_no, amount: grandTotal },
+            }),
+          1500
+        );
+        return;
+      }
 
-  //     // const listener = Browser.addListener("browserPageLoaded", async (info) => {
-  //     //   const url = info.url;
-
-  //     //   if (url.startsWith("capacitor://")) {
-  //     //     alert('if')
-  //     //     await Browser.close(); // Auto-close the in-app browser
-
-  //     //     if (url === "capacitor://payment-success") alert("Payment Success");
-  //     //     else if (url === "capacitor://payment-fail") alert("Payment Failed");
-  //     //     else if (url === "capacitor://payment-cancel") alert("Payment Cancelled");
-
-  //     //     listener.remove();
-  //     //   }
-  //     // });
+      // 4️⃣ Razorpay payment
+      const loaded = await loadRazorpayScript();
+      if (!loaded) {
+        toast.error("Razorpay failed to load");
+        return;
+      }
 
 
-  //     // return;
-  //     // }
-  //       // else{
 
-  //         const options = {
-  //         key: "rzp_live_Rhs4osejOitr7c",
-  //         amount: grandTotal * 100,
-  //         currency: "INR",
-  //         name: customer.name,
-  //         description: `Order #${data.order_no}`,
-  //         order_id: data.razorpayOrderId,
-  //         prefill: {
-  //           name: customer.name,
-  //           email: customer.email,
-  //           contact: customer.mobile,
-  //         },
-  //         theme: { color: "#ff3b3b" },
-  //       };
-  //       // 6️⃣ Web/Desktop → Razorpay modal
-  //       const rzp = new window.Razorpay({
-  //         ...options,
-  //         handler: async (response) => {
-  //           // Call backend to verify payment
-  //           const verify = await fetch(`${BaseUrl}/backend.php`, {
-  //             method: "POST",
-  //             headers: { "Content-Type": "application/json" },
-  //             body: JSON.stringify({
-  //               razorpay_payment_id: response.razorpay_payment_id,
-  //               razorpay_order_id: response.razorpay_order_id,
-  //               razorpay_signature: response.razorpay_signature,
-  //               order_id: data.order_id,
-  //             }),
-  //           });
-  //           const result = await verify.json();
-  //           if (result.status === "success") {
-  //             toast.success("Payment successful");
-  //             clearCart();
-  //             setTimeout(
-  //               () =>
-  //                 navigate("/payment-success", {
-  //                   state: { order_no: data.order_no, amount: grandTotal },
-  //                 }),
-  //               1500
-  //             );
-  //           } else {
-  //             toast.error("Payment verification failed");
-  //           }
-  //         },
-  //       });
+      // 5️⃣ Mobile (Capacitor) → open hosted Razorpay checkout page
+      // if (Capacitor.isNativePlatform()) {
+      const params = new URLSearchParams({
+        key: data.razorpayKey,
+        amount: (grandTotal * 100).toString(),
+        name: customer.name,
+        email: customer.email,
+        contact: customer.mobile,
+        order_id: data.razorpayOrderId,
+        local_order_id: data.order_id,
+        order_no: data.order_no,
+        backend: `${BaseUrl}/backend.php`,
+      });
 
-  //       rzp.open();
-  //     }
-  //   } catch (error) {
-  //     console.error(error);
-  //     toast.error("Something went wrong");
-  //   }
-  // };
+      // Replace with your server path to razorpay_checkout.php
+      const checkoutUrl = `https://aryafoods.net/aryafoodapp/razorpay_checkout.php?${params.toString()}`;
+      await Browser.open({ url: checkoutUrl });
+
+      const listener = Browser.addListener("browserPageLoaded", async (info) => {
+        const url = info.url;
+
+        if (url.startsWith("capacitor://")) {
+          alert('if')
+          await Browser.close(); // Auto-close the in-app browser
+
+          if (url === "capacitor://payment-success") alert("Payment Success");
+          else if (url === "capacitor://payment-fail") alert("Payment Failed");
+          else if (url === "capacitor://payment-cancel") alert("Payment Cancelled");
+
+          listener.remove();
+        }
+      });
+      return;
+    } catch (error) {
+      console.error(error);
+      toast.error("Something went wrong");
+    }
+  };
 
   if (loading) return <p className="text-center mt-5">Loading cart...</p>;
 
@@ -688,76 +544,147 @@ const placeOrder = async () => {
                   setCustomer({ ...customer, address: e.target.value })
                 }
               />
+              {setsetpaymet ? (
+                <>
+                  {/* Payment Method */}
+                  <label className="fw-semibold mb-2 d-block">
+                    Payment Method
+                  </label>
 
-              {/* Payment Method */}
-              <label className="fw-semibold mb-2 d-block">
-                Payment Method
-              </label>
+                  <div className="d-flex gap-3 mb-3">
+                    <label
+                      className="d-flex align-items-center gap-2 px-3 py-2"
+                      style={{
+                        border: "1px solid #ddd",
+                        borderRadius: 10,
+                        cursor: "pointer",
+                        background:
+                          customer.paymode === 1 ? "#fff5f5" : "#fff",
+                        borderColor:
+                          customer.paymode === 1 ? "#ff3b3b" : "#ddd",
+                      }}
+                    >
+                      <input
+                        type="radio"
+                        name="paymode"
+                        disabled={setsetpaymet}
+                        checked={customer.paymode === 1}
+                        onChange={() => handlePayMode(1)}
+                      />
+                      Online Payment
+                    </label>
 
-              <div className="d-flex gap-3 mb-3">
-                <label
-                  className="d-flex align-items-center gap-2 px-3 py-2"
-                  style={{
-                    border: "1px solid #ddd",
-                    borderRadius: 10,
-                    cursor: "pointer",
-                    background:
-                      customer.paymode === 1 ? "#fff5f5" : "#fff",
-                    borderColor:
-                      customer.paymode === 1 ? "#ff3b3b" : "#ddd",
-                  }}
-                >
-                  <input
-                    type="radio"
-                    name="paymode"
-                    checked={customer.paymode === 1}
-                    onChange={() => handlePayMode(1)}
-                  />
-                  Online Payment
-                </label>
+                    <label
+                      className="d-flex align-items-center gap-2 px-3 py-2"
+                      style={{
+                        border: "1px solid #ddd",
+                        borderRadius: 10,
+                        cursor: "pointer",
+                        background:
+                          customer.paymode === 0 ? "#fff5f5" : "#fff",
+                        borderColor:
+                          customer.paymode === 0 ? "#ff3b3b" : "#ddd",
+                      }}
+                    >
+                      <input
+                        type="radio"
+                        name="paymode"
+                        disabled={setsetpaymet}
+                        checked={customer.paymode === 0}
+                        onChange={() => handlePayMode(0)}
+                      />
+                      Pay Later
+                    </label>
+                  </div>
 
-                <label
-                  className="d-flex align-items-center gap-2 px-3 py-2"
-                  style={{
-                    border: "1px solid #ddd",
-                    borderRadius: 10,
-                    cursor: "pointer",
-                    background:
-                      customer.paymode === 0 ? "#fff5f5" : "#fff",
-                    borderColor:
-                      customer.paymode === 0 ? "#ff3b3b" : "#ddd",
-                  }}
-                >
-                  <input
-                    type="radio"
-                    name="paymode"
-                    checked={customer.paymode === 0}
-                    onChange={() => handlePayMode(0)}
-                  />
-                  Pay Later
-                </label>
-              </div>
+                  {/* Submit */}
+                  <div className="d-flex gap-2 mt-3">
+                    {/* Submit Button */}
+                    <button
+                      className="btn btn-danger flex-fill"
+                      style={{ borderRadius: 10, padding: "10px 0", fontWeight: 600 }}
+                      onClick={placeOrder}
+                    >
+                      Pay again
+                    </button>
+                  </div>
 
-              {/* Submit */}
-              <div className="d-flex gap-2 mt-3">
-                {/* Submit Button */}
-                <button
-                  className="btn btn-danger flex-fill"
-                  style={{ borderRadius: 10, padding: "10px 0", fontWeight: 600 }}
-                  onClick={placeOrder}
-                >
-                  Submit
-                </button>
+                </>
+              ) : (
+                <>
+                  {/* Payment Method */}
+                  <label className="fw-semibold mb-2 d-block">
+                    Payment Method
+                  </label>
 
-                {/* Clear Button */}
-                <button
-                  className="btn btn-secondary flex-fill"
-                  style={{ borderRadius: 10, padding: "10px 0", fontWeight: 600 }}
-                  onClick={() => setCustomer({ name: "", mobile: "", email: "", address: "" })}
-                >
-                  Clear
-                </button>
-              </div>
+                  <div className="d-flex gap-3 mb-3">
+                    <label
+                      className="d-flex align-items-center gap-2 px-3 py-2"
+                      style={{
+                        border: "1px solid #ddd",
+                        borderRadius: 10,
+                        cursor: "pointer",
+                        background:
+                          customer.paymode === 1 ? "#fff5f5" : "#fff",
+                        borderColor:
+                          customer.paymode === 1 ? "#ff3b3b" : "#ddd",
+                      }}
+                    >
+                      <input
+                        type="radio"
+                        name="paymode"
+                        checked={customer.paymode === 1}
+                        onChange={() => handlePayMode(1)}
+                      />
+                      Online Payment
+                    </label>
+
+                    <label
+                      className="d-flex align-items-center gap-2 px-3 py-2"
+                      style={{
+                        border: "1px solid #ddd",
+                        borderRadius: 10,
+                        cursor: "pointer",
+                        background:
+                          customer.paymode === 0 ? "#fff5f5" : "#fff",
+                        borderColor:
+                          customer.paymode === 0 ? "#ff3b3b" : "#ddd",
+                      }}
+                    >
+                      <input
+                        type="radio"
+                        name="paymode"
+                        checked={customer.paymode === 0}
+                        onChange={() => handlePayMode(0)}
+                      />
+                      Pay Later
+                    </label>
+                  </div>
+
+                  {/* Submit */}
+                  <div className="d-flex gap-2 mt-3">
+                    {/* Submit Button */}
+                    <button
+                      className="btn btn-danger flex-fill"
+                      style={{ borderRadius: 10, padding: "10px 0", fontWeight: 600 }}
+                      onClick={placeOrder}
+                    >
+                      Submit
+                    </button>
+
+                    {/* Clear Button */}
+                    <button
+                      className="btn btn-secondary flex-fill"
+                      style={{ borderRadius: 10, padding: "10px 0", fontWeight: 600 }}
+                      onClick={() => setCustomer({ name: "", mobile: "", email: "", address: "" })}
+                    >
+                      Clear
+                    </button>
+                  </div>
+                </>
+              )}
+
+
 
             </div>
 

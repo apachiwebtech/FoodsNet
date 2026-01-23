@@ -174,7 +174,7 @@ const ProfilePage = () => {
         <div
           className="d-flex align-items-center shadow-sm rounded-4 p-3 mb-2"
           style={{ cursor: "pointer", background: "#fff" }}
-          onClick={() => navigate("/profile-info")}
+          onClick={() => navigate("/profileinfo")}
         >
           <div
             className="d-flex align-items-center justify-content-center me-3"
@@ -242,14 +242,15 @@ const ProfilePage = () => {
           <span className="flex-grow-1 fw-semibold">Commission</span>
           <FaChevronRight className="text-muted" />
         </div>
-
+        {/* Commission */}
+        
 
 
         {/* Change Password */}
         <div
           className="d-flex align-items-center shadow-sm rounded-4 p-3 mb-2"
           style={{ cursor: "pointer", background: "#fff" }}
-          onClick={() => navigate("/change-password")}
+          onClick={() => navigate("/changepassword")}
         >
           <div
             className="d-flex align-items-center justify-content-center me-3"

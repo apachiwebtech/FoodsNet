@@ -1,11 +1,11 @@
-:root {
+/* :root {
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Prevent body overlap */
+/* Prevent body overlap 
 body {
   margin: 0;
   padding-top: var(--safe-top);
   padding-bottom: var(--safe-bottom);
-}
+} */
