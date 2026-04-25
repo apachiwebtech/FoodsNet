@@ -13,37 +13,72 @@ export default function AuthPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    if (!email || !password) {
-      toast.error("Email and password are required");
+
+
+const handleLogin = async (e) => {
+  e.preventDefault();
+
+  if (!email || !password) {
+    toast.error("Email and password are required");
+    return;
+  }
+
+  setLoading(true);
+
+  try {
+    const response = await fetch(`${BaseUrl}/login.php`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "login", email, password }),
+    });
+
+    const data = await response.json();
+
+    // 🔥 HANDLE FORCE LOGOUT / DEACTIVATED
+    if (data.logout) {
+      localStorage.clear();
+      toast.error(data.message || "Account deactivated");
+      setTimeout(() => navigate("/"), 1200);
       return;
     }
 
-    setLoading(true);
-    try {
-      const response = await fetch(`${BaseUrl}/login.php`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "login", email, password }),
-      });
-      const data = await response.json();
+    // ✅ LOGIN SUCCESS
+    if (data.status) {
 
-      if (data.status) {
-        localStorage.setItem("user_id", data.user_id);
-        localStorage.setItem("mobile", data.mobile);
-        toast.success("Login successful 🎉");
-        setTimeout(() => navigate("/home"), 1200);
-      } else {
-        toast.error(data.message || "Invalid login");
-      }
-    } catch (err) {
-      console.error(err);
-      toast.error("Server error, please try again");
-    } finally {
-      setLoading(false);
+  // 🔥 EXTRA CHECK (important)
+  const check = await fetch(`${BaseUrl}/login.php`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      action: "profile",
+      user_id: data.user_id
+    }),
+  });
+
+  const checkData = await check.json();
+
+  if (checkData.logout) {
+    toast.error(checkData.message);
+    return;
+  }
+
+  localStorage.setItem("user_id", data.user_id);
+  localStorage.setItem("mobile", data.mobile);
+
+  toast.success("Login successful 🎉");
+  setTimeout(() => navigate("/home"), 1200);
+}else {
+      // ❌ ERROR (invalid / inactive etc.)
+      toast.error(data.message || "Invalid login");
     }
-  };
+
+  } catch (err) {
+    console.error(err);
+    toast.error("Server error, please try again");
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <>

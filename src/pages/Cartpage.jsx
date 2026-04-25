@@ -125,12 +125,35 @@ const CartPage = () => {
       });
   };
 
-  const grandTotal = items.reduce(
-    (sum, p) => sum + p.price * quantities[p.product_id],
-    0
-  );
+  // const grandTotal = items.reduce(
+  //   (sum, p) => sum + p.price * quantities[p.product_id],
+  //   0
+  // );
 
+const totals = items.reduce(
+  (acc, p) => {
+    const qty = quantities[p.product_id];
+    const rowTotal = p.price * qty;
 
+    let commission = 0;
+
+    if (p.commission_type == 2) {
+      commission = (rowTotal * p.commission) / 100;
+    } else if (p.commission_type == 1) {
+      commission = p.commission;
+    }
+
+    acc.grand += rowTotal;
+    acc.commission += commission;
+
+    return acc;
+  },
+  { grand: 0, commission: 0 }
+);
+
+const grandTotal = totals.grand;
+const commissionTotal = totals.commission;
+const payableTotal = grandTotal - commissionTotal;
 
   const placeOrder = async () => {
     // 1️⃣ Validate customer info
@@ -157,7 +180,8 @@ const CartPage = () => {
             customer,
             agent_id,
             cart: quantities,
-            total: grandTotal,
+            // total: grandTotal,
+            total: payableTotal,
             userId: localStorage.getItem("user_id"),
           }),
         });
@@ -211,8 +235,8 @@ const CartPage = () => {
       // if (Capacitor.isNativePlatform()) {
       const params = new URLSearchParams({
         key: data.razorpayKey,
-        amount: (grandTotal * 100).toString(),
-        name: customer.name,
+        // amount: (grandTotal * 100).toString(),
+amount: (payableTotal * 100).toString(),        name: customer.name,
         email: customer.email,
         contact: customer.mobile,
         order_id: data.razorpayOrderId,
@@ -379,8 +403,20 @@ const CartPage = () => {
                 marginBottom: 12,
               }}
             >
-              <span>Total</span>
-              <span>₹{grandTotal}</span>
+              <div className="d-flex justify-content-between">
+  <span>Total</span>
+  <span>₹{grandTotal}</span>
+</div>
+
+<div className="d-flex justify-content-between">
+  <span>Commission</span>
+  <span>₹{commissionTotal.toFixed(2)}</span>
+</div>
+
+<div className="d-flex justify-content-between">
+  <span>Payable</span>
+  <span>₹{payableTotal.toFixed(2)}</span>
+</div>
             </div>
 
             {/* ================= CHECKOUT DETAILS ================= */}

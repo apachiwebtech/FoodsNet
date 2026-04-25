@@ -53,6 +53,85 @@ const OrderList = ({ onBack }) => {
       .catch(() => setLoading(false));
   }, []);
 
+  const normalizeStatus = (status) => {
+    return status?.toLowerCase().trim();
+  }; const getStatusStyle = (status) => {
+    const s = normalizeStatus(status);
+
+    switch (s) {
+      case "placed":
+      case "order placed":
+        return { background: "#e2e3e5", color: "#383d41" };
+
+      case "pending":
+        return { background: "#fff3cd", color: "#856404" };
+
+      case "confirmed":
+        return { background: "#cce5ff", color: "#004085" };
+
+      case "dispatch":
+      case "dispatched":
+      case "out for delivery":
+        return { background: "#d1ecf1", color: "#0c5460" };
+
+      case "partial dispatch":
+        return { background: "#bee5eb", color: "#0c5460" };
+
+      case "delivered":
+      case "delivery":
+        return { background: "#d4edda", color: "#155724" };
+
+      case "partial delivery":
+        return { background: "#c3e6cb", color: "#155724" };
+
+      case "cancelled":
+        return { background: "#f8d7da", color: "#721c24" };
+
+      case "partial cancelled":
+        return { background: "#f5c6cb", color: "#721c24" };
+
+      default:
+        return { background: "#e2e3e5", color: "#383d41" };
+    }
+  }; const getStatusLabel = (status) => {
+    const s = normalizeStatus(status);
+
+    switch (s) {
+      case "placed":
+      case "order placed":
+        return "Order Placed";
+
+      case "pending":
+        return "Pending";
+
+      case "confirmed":
+        return "Confirmed";
+
+      case "dispatch":
+      case "dispatched":
+      case "out for delivery":
+        return "Shipped";
+
+      case "partial dispatch":
+        return "Partial Dispatch";
+
+      case "delivered":
+      case "delivery":
+        return "Delivered";
+
+      case "partial delivery":
+        return "Partial Delivery";
+
+      case "cancelled":
+        return "Cancelled";
+
+      case "partial cancelled":
+        return "Partial Cancelled";
+
+      default:
+        return status;
+    }
+  };
   /* ================= SEARCH ================= */
   const handleSearch = (e) => {
     const value = e.target.value.toLowerCase();
@@ -80,43 +159,43 @@ const OrderList = ({ onBack }) => {
       }}
     >
       {/* ================= HEADER ================= */}
-    <div
-  className="w-100 d-flex align-items-center position-sticky top-0 px-3"
-  style={{
-    background: "linear-gradient(135deg, #c7edd4, #f0bfbf)",
-    paddingTop: "calc(12px + env(safe-area-inset-top))",
-    paddingBottom: 12,
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 24,
-    zIndex: 1000,
-    boxShadow: "0 4px 10px rgba(0,0,0,0.08)",
-  }}
->
-  <button
-    onClick={() => navigate(-1)}
-    className="d-flex align-items-center justify-content-center"
-    style={{
-      width: 38,
-      height: 38,
-      borderRadius: "50%",
-      border: "none",
-      background: "#fff",
-      color: "#ff3b3b",
-      boxShadow: "0 2px 6px rgba(0,0,0,0.12)",
-      cursor: "pointer",
-      flexShrink: 0,
-    }}
-  >
-    <FaArrowLeft />
-  </button>
+      <div
+        className="w-100 d-flex align-items-center position-sticky top-0 px-3"
+        style={{
+          background: "linear-gradient(135deg, #c7edd4, #f0bfbf)",
+          paddingTop: "calc(12px + env(safe-area-inset-top))",
+          paddingBottom: 12,
+          borderBottomLeftRadius: 24,
+          borderBottomRightRadius: 24,
+          zIndex: 1000,
+          boxShadow: "0 4px 10px rgba(0,0,0,0.08)",
+        }}
+      >
+        <button
+          onClick={() => navigate(-1)}
+          className="d-flex align-items-center justify-content-center"
+          style={{
+            width: 38,
+            height: 38,
+            borderRadius: "50%",
+            border: "none",
+            background: "#fff",
+            color: "#ff3b3b",
+            boxShadow: "0 2px 6px rgba(0,0,0,0.12)",
+            cursor: "pointer",
+            flexShrink: 0,
+          }}
+        >
+          <FaArrowLeft />
+        </button>
 
-  <div className="mb-0 fw-semibold text-dark text-center text-truncate">
-    <h4 className="fw-bold mb-0" style={{ padding: "0 50px" }}>
-      My Orders
-    </h4>
-    {/* <small className="opacity-75">All your placed orders</small> */}
-  </div>
-</div>
+        <div className="mb-0 fw-semibold text-dark text-center text-truncate">
+          <h4 className="fw-bold mb-0" style={{ padding: "0 50px" }}>
+            My Orders
+          </h4>
+          {/* <small className="opacity-75">All your placed orders</small> */}
+        </div>
+      </div>
 
 
       {/* ================= SEARCH ================= */}
@@ -188,7 +267,7 @@ const OrderList = ({ onBack }) => {
                   <div
                     style={{
                       padding: 16,
-                      background: "#fff5f5",
+                      background: "#dddcdc",
                       borderTopLeftRadius: 20,
                       borderTopRightRadius: 20,
                       display: "flex",
@@ -233,17 +312,17 @@ const OrderList = ({ onBack }) => {
                           ₹{order.total_commission}
                         </p>
                       </div>
-                      <span
+                      {/* <span
                         className="badge px-3 py-2"
                         style={{
                           background:
-                            order.status === "reserved"
+                            order.status === "Order Placed"
                               ? "#d4edda"
                               : order.status === "pending"
                                 ? "#fff3cd"
                                 : "#cce5ff",
                           color:
-                            order.status === "reserved"
+                            order.status === "Order Placed"
                               ? "#155724"
                               : order.status === "pending"
                                 ? "#856404"
@@ -251,85 +330,24 @@ const OrderList = ({ onBack }) => {
                           alignSelf: "center",
                         }}
                       >
-                        {order.status === "reserved" ? "Placed" : order.status}
-                      </span>
-                    </div>
-
-                    {/* DELIVERY / DISPATCH */}
-                    {hasDeliveryDetails && (
-                      <div
+                        {order.status === "Order Placed" ? "Placed" : order.status}
+                      </span> */}
+                      <span
+                        className="badge px-3 py-2"
                         style={{
-                          background: "#f8f9fa",
-                          borderRadius: 14,
-                          padding: 14,
-                          fontSize: 13,
+                          ...getStatusStyle(order.status),
+                          alignSelf: "center",
                         }}
                       >
-                        <p className="fw-semibold mb-2 text-muted">
-                          Delivery Details
-                        </p>
-
-                        {order.dispatch_status &&
-                          order.dispatch_status !== "Pending" && (
-                            <p className="mb-1">
-                              <FaTruck className="me-2 text-primary" />
-                              <strong>Status:</strong>{" "}
-                              {order.dispatch_status}
-                            </p>
-                          )}
-
-                        {order.dispatch_date && (
-                          <p className="mb-1">
-                            <FaCalendarCheck className="me-2 text-secondary" />
-                            <strong>Dispatch:</strong>{" "}
-                            {new Date(
-                              order.dispatch_date
-                            ).toLocaleDateString()}
-                          </p>
-                        )}
-
-                        {order.delivery_date && (
-                          <p className="mb-1 text-success">
-                            <FaCalendarCheck className="me-2" />
-                            <strong>Delivered:</strong>{" "}
-                            {new Date(
-                              order.delivery_date
-                            ).toLocaleDateString()}
-                          </p>
-                        )}
-
-                        {order.delivery_person_name && (
-                          <p className="mb-1">
-                            <FaUserTie className="me-2 text-dark" />
-                            <strong>Person:</strong>{" "}
-                            {order.delivery_person_name}
-                          </p>
-                        )}
-
-                        {order.delivery_info && (
-                          <p className="mb-1">
-                            <strong>Info:</strong> {order.delivery_info}
-                          </p>
-                        )}
-
-                        {order.delivery_attachment && (
-                          <div className="text-end mt-2">
-                            <a
-                              href={`${delivery_attachment}/${order.delivery_attachment}`}
-                              rel="noreferrer"
-                              className="fw-semibold text-decoration-none text-danger"
-                            >
-                              View Attachment
-                            </a>
-                          </div>
-                        )}
-                      </div>
-                    )}
+                        {getStatusLabel(order.status)}
+                      </span>
+                    </div>
                   </div>
 
                   {/* FOOTER BUTTON */}
-                  <div className="p-3">
+                  <div className="p-3 d-flex ">
                     <button
+                      className="col-md-6 m-1 "
                       onClick={() => openReceipt(order.order_no)}
                       style={{
                         width: "100%",
@@ -343,6 +361,22 @@ const OrderList = ({ onBack }) => {
                     >
                       <FaEye className="me-2" />
                       View Receipt
+                    </button>
+                    <button
+                      className="col-md-6 m-1"
+                      onClick={() => navigate('/orderdetails/' + order.order_id)}
+                      style={{
+                        width: "100%",
+                        background: "linear-gradient(135deg,#ff3b3b,#ff6b6b)",
+                        color: "#fff",
+                        border: "none",
+                        borderRadius: 14,
+                        padding: 12,
+                        fontWeight: 600,
+                      }}
+                    >
+                      <FaEye className="me-2" />
+                      View Order
                     </button>
 
                   </div>

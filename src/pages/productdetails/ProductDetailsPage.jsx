@@ -43,54 +43,54 @@ const ProductDetailsPage = () => {
     <div style={{ background: "#fff5f8", minHeight: "100vh" }}>
       {/* HEADER */}
       <div
-  className="position-sticky top-0 text-center"
-  style={{
-    paddingTop: "calc(12px + env(safe-area-inset-top))", // ✅ safe area
-    paddingBottom: 18,
-    borderBottomLeftRadius: 20,
-    borderBottomRightRadius: 20,
-    background: "linear-gradient(135deg, #c7edd4, #f0bfbf)",
-    zIndex: 1000,
-  }}
->
-  {/* Back Button */}
-  <button
-    onClick={() => navigate(-1)}
-    style={{
-      position: "absolute",
-      left: 15,
-      top: "50%",
-      transform: "translateY(-50%)",
-      color: "#ff3b3b",
-      width: 36,
-      height: 36,
-      borderRadius: "50%",
-      border: "1px solid #eee",
-      background: "#fff",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      zIndex: 1010,
-    }}
-  >
-    <FaArrowLeft />
-  </button>
+        className="position-sticky top-0 text-center"
+        style={{
+          paddingTop: "calc(12px + env(safe-area-inset-top))", // ✅ safe area
+          paddingBottom: 18,
+          borderBottomLeftRadius: 20,
+          borderBottomRightRadius: 20,
+          background: "linear-gradient(135deg, #c7edd4, #f0bfbf)",
+          zIndex: 1000,
+        }}
+      >
+        {/* Back Button */}
+        <button
+          onClick={() => navigate(-1)}
+          style={{
+            position: "absolute",
+            left: 15,
+            top: "50%",
+            transform: "translateY(-50%)",
+            color: "#ff3b3b",
+            width: 36,
+            height: 36,
+            borderRadius: "50%",
+            border: "1px solid #eee",
+            background: "#fff",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 1010,
+          }}
+        >
+          <FaArrowLeft />
+        </button>
 
-  {/* Title */}
-  <h4
-    style={{
-      margin: 0,
-      fontWeight: 600,
-      padding: "0 70px", // keep space for back button
-      whiteSpace: "nowrap",
-      overflow: "hidden",
-      textOverflow: "ellipsis",
-      fontSize: 16,
-    }}
-  >
-    {product.title}
-  </h4>
-</div>
+        {/* Title */}
+        <h4
+          style={{
+            margin: 0,
+            fontWeight: 600,
+            padding: "0 70px", // keep space for back button
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            fontSize: 16,
+          }}
+        >
+          {product.title}
+        </h4>
+      </div>
 
 
 
@@ -144,42 +144,42 @@ const ProductDetailsPage = () => {
           </p>
 
           <h4 className="text-success" style={{ fontWeight: 700 }}>
-            ₹{product.price}
+            ₹{product.price} {product.unit}
           </h4>
 
           {/* <p style={{ fontSize: 13 }}>Unit: {product.unit}</p> */}
 
           {/* CART */}
           {qty === 0 ? (
-  <button
-    onClick={() => increaseQty(product.product_id)}
-    className="btn btn-sm btn-outline-danger mt-2 w-100"
-    style={{ maxWidth: "110px" }}
-  >
-    Add
-  </button>
-) : (
-  <div
-    className="d-flex justify-content-between align-items-center border rounded mt-2 px-1"
-    style={{ width: "110px", height: "32px" }}
-  >
-    <button
-      className="btn btn-sm btn-danger px-2 py-0"
-      onClick={() => decreaseQty(product.product_id)}
-    >
-      −
-    </button>
+            <button
+              onClick={() => increaseQty(product.product_id)}
+              className="btn btn-sm btn-outline-danger mt-2 w-100"
+              style={{ maxWidth: "110px" }}
+            >
+              Add
+            </button>
+          ) : (
+            <div
+              className="d-flex justify-content-between align-items-center border rounded mt-2 px-1"
+              style={{ width: "110px", height: "32px" }}
+            >
+              <button
+                className="btn btn-sm btn-danger px-2 py-0"
+                onClick={() => decreaseQty(product.product_id)}
+              >
+                −
+              </button>
 
-    <strong style={{ fontSize: "14px" }}>{qty}</strong>
+              <strong style={{ fontSize: "14px" }}>{qty}</strong>
 
-    <button
-      className="btn btn-sm btn-danger px-2 py-0"
-      onClick={() => increaseQty(product.product_id)}
-    >
-      +
-    </button>
-  </div>
-)}
+              <button
+                className="btn btn-sm btn-danger px-2 py-0"
+                onClick={() => increaseQty(product.product_id)}
+              >
+                +
+              </button>
+            </div>
+          )}
 
 
           {/* DESCRIPTION */}

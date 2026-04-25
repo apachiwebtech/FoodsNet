@@ -43,80 +43,75 @@ const Homepage = () => {
     }
   };
 
-const fetchcatgory = async (dataset = []) => {
-  try {
-    let ids = null;
+  const fetchcatgory = async (dataset = []) => {
+    try {
+      let ids = null;
 
-    if (!selectedVendor || selectedVendor === "") {
-      ids = dataset.map((vendor) => vendor.id).join(",");
-      localStorage.setItem("vendor_ids", ids);
-    } else {
-      ids = selectedVendor;
+      if (!selectedVendor || selectedVendor === "") {
+        ids = dataset.map((vendor) => vendor.id).join(",");
+        localStorage.setItem("vendor_ids", ids);
+      } else {
+       ids = dataset.map((vendor) => vendor.id).join(",");
+      }
+
+      const res = await fetch(`${BaseUrl}/backend.php`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fetchCategories: true,
+          vendor_id: ids,
+        }),
+      });
+
+      const d = await res.json();
+
+      if (d.status === "success") {
+        setMenus([
+          { id: "", label: "All" },
+          ...d.categories.map((c) => ({
+            id: c.category_id,
+            label: c.category,
+          })),
+        ]);
+        setActiveMenu("All");
+      setseletedcat(""); // 🔥 RESET
+
+      // fetch products for all categories
+      fetchProducts(ids, null);
+      }
+    } catch (error) {
+      console.error("Error fetching categories:", error);
     }
+  };
 
-    const res = await fetch(`${BaseUrl}/backend.php`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        fetchCategories: true,
-        vendor_id: ids,
-      }),
-    });
+  const fetchvendor = async () => {
+    try {
+      const res = await fetch(`${BaseUrl}/backend.php`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fetchVendors: true,
+          userId: localStorage.getItem("user_id"),
+        }),
+      });
 
-    const d = await res.json();
+      const d = await res.json();
 
-    if (d.status === "success") {
-      setMenus([
-        { id: "", label: "All" },
-        ...d.categories.map((c) => ({
-          id: c.category_id,
-          label: c.category,
-        })),
-      ]);
-      setActiveMenu("All");
+      if (d.status === "success") {
+        setVendors(d.vendors);
 
-      let catId  = d.categories.map((vendor) => vendor.category_id).join(",")
-      console.log(ids , catId);
-      
-      fetchProducts(ids, catId)
+
+        // 🔥 SET ALL VENDORS AS DEFAULT ACTIVE
+        const ids = d.vendors.map(v => v.id).join(",");
+        localStorage.setItem("vendor_ids", ids);
+        setSelectedVendor(ids); // ✅ THIS MAKES "ALL VENDORS" ACTIVE
+
+        fetchcatgory(d.vendors); // ✅ now d exists
+      }
+    } catch (error) {
+      console.error("Error fetching vendors:", error);
     }
-  } catch (error) {
-    console.error("Error fetching categories:", error);
-  }
-};
-
-
-
-const fetchvendor = async () => {
-  try {
-    const res = await fetch(`${BaseUrl}/backend.php`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        fetchVendors: true,
-        userId: localStorage.getItem("user_id"),
-      }),
-    });
-
-    const d = await res.json();
-
-    if (d.status === "success") {
-      setVendors(d.vendors);
-
-
-       // 🔥 SET ALL VENDORS AS DEFAULT ACTIVE
-      const ids = d.vendors.map(v => v.id).join(",");
-      localStorage.setItem("vendor_ids", ids);
-      setSelectedVendor(ids); // ✅ THIS MAKES "ALL VENDORS" ACTIVE
-
-      fetchcatgory(d.vendors); // ✅ now d exists
-    }
-  } catch (error) {
-    console.error("Error fetching vendors:", error);
-  }
-};
-
-
+  };
 
   /* ================= FETCH VENDORS ================= */
   useEffect(() => {
@@ -124,22 +119,14 @@ const fetchvendor = async () => {
   }, []);
 
 
-
   /* ================= LOAD PRODUCTS ================= */
-const handlechanegs = (vendorId, catId) => {
-  fetchProducts(vendorId, catId);
-};
-
-
-
-
-
+  const handlechanegs = (vendorId, catId) => {
+    fetchProducts(vendorId, catId);
+  };
 
   const filteredProducts = products.filter((p) =>
     p.title.toLowerCase().includes(searchTerm.toLowerCase())
   );
-
-
 
 
   return (
@@ -237,38 +224,39 @@ const handlechanegs = (vendorId, catId) => {
         >
           {/* All Vendors Button */}
           <button
-  onClick={() => {
-    const ids = localStorage.getItem("vendor_ids");
-    setSelectedVendor(ids);
-    setseletedcat("");  
-    setActiveMenu("All");
-    handlechanegs(ids, seletedcat);
-  }}
-  className="btn"
-  style={{
-    whiteSpace: "nowrap",
-    borderRadius: 20,
-    padding: "6px 14px",
-    fontSize: 13,
-    fontWeight: 500,
-    background:
-      selectedVendor === localStorage.getItem("vendor_ids")
-        ? "#ff3b3b"
-        : "#fff",
-    color:
-      selectedVendor === localStorage.getItem("vendor_ids")
-        ? "#fff"
-        : "#ff3b3b",
-    border: "1px solid #ff3b3b",
-    boxShadow:
-      selectedVendor === localStorage.getItem("vendor_ids")
-        ? "0 4px 10px rgba(255,59,59,0.35)"
-        : "none",
-    transition: "all 0.2s ease",
-  }}
->
-  All Vendors
-</button>
+            onClick={() => {
+              const ids = localStorage.getItem("vendor_ids");
+              setSelectedVendor(ids);
+              setseletedcat("");
+              setActiveMenu("All");
+              // handlechanegs(ids, seletedcat);
+              fetchcatgory(vendors);
+            }}
+            className="btn"
+            style={{
+              whiteSpace: "nowrap",
+              borderRadius: 20,
+              padding: "6px 14px",
+              fontSize: 13,
+              fontWeight: 500,
+              background:
+                selectedVendor === localStorage.getItem("vendor_ids")
+                  ? "#ff3b3b"
+                  : "#fff",
+              color:
+                selectedVendor === localStorage.getItem("vendor_ids")
+                  ? "#fff"
+                  : "#ff3b3b",
+              border: "1px solid #ff3b3b",
+              boxShadow:
+                selectedVendor === localStorage.getItem("vendor_ids")
+                  ? "0 4px 10px rgba(255,59,59,0.35)"
+                  : "none",
+              transition: "all 0.2s ease",
+            }}
+          >
+            All Vendors
+          </button>
 
 
           {vendors.map((vendor) => {
@@ -278,8 +266,9 @@ const handlechanegs = (vendorId, catId) => {
                 key={vendor.id}
                 onClick={() => {
                   setSelectedVendor(vendor.id);
+                  setseletedcat("");   
                   setActiveMenu("All");
-                  handlechanegs(vendor.id, seletedcat);
+                  fetchcatgory([{ id: vendor.id }]); 
                 }}
                 className="btn"
                 style={{
@@ -330,9 +319,9 @@ const handlechanegs = (vendorId, catId) => {
               <button
                 key={menu.id}
                 onClick={() => {
-                   setseletedcat(menu.id);
-    setActiveMenu(menu.label);
-    handlechanegs(selectedVendor, menu.id); // ✅ PASS DIRECT VALUE
+                  setseletedcat(menu.id);
+                  setActiveMenu(menu.label);
+                  handlechanegs(selectedVendor, menu.id); 
                 }}
                 className="btn"
                 style={{
@@ -385,7 +374,7 @@ const handlechanegs = (vendorId, catId) => {
                       <h6 className="mb-1">{p.title}</h6>
                       <small className="text-muted">{p.vendor_name}</small>
 
-                      <div className="fw-bold mt-1">₹{p.price}</div>
+                      <div className="fw-bold mt-1">₹{p.price} {p.unit}</div>
 
                       {qty === 0 ? (
                         <button
@@ -427,5 +416,3 @@ const handlechanegs = (vendorId, catId) => {
 };
 
 export default Homepage;
-
-

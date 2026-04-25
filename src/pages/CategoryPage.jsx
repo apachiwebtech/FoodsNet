@@ -267,7 +267,7 @@ const CategoryPage = () => {
                           <div className="text-muted" style={{ fontSize: 11 }}>
                             {product.vendor_name}
                           </div>
-                          <div className="fw-bold mt-1">₹{product.price}</div>
+                          <div className="fw-bold mt-1">₹{product.price} {product.unit}</div>
                           {qty === 0 ? (
                             <button
                               className="btn btn-sm btn-outline-danger w-100 mt-2"
