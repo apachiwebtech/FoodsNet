@@ -27,7 +27,7 @@ const OrderList = ({ onBack }) => {
   const navigate = useNavigate();
 
   const openReceipt = async (order_no) => {
-    const receiptUrl = `https://aryafoods.net/receipt_single_app.php?o=${order_no}`;
+    const receiptUrl = `${BaseUrl}/../receipt_single_app.php?o=${order_no}`;
     await Browser.open({ url: receiptUrl, windowName: "_blank" });
   };
 

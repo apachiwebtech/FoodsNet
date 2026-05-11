@@ -9,17 +9,16 @@ import { Browser } from "@capacitor/browser";
 import { Capacitor } from "@capacitor/core";
 // import RazorpayCheckout from 'react-native-razorpay';
 
-
 const CartPage = () => {
   const navigate = useNavigate();
-  const { quantities, increaseQty, decreaseQty, removeFromCart, clearCart } = useCart();
+  const { quantities, increaseQty, decreaseQty, removeFromCart, clearCart } =
+    useCart();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [clients, setClients] = useState([]);
   const [clientSearch, setClientSearch] = useState("");
   const [showClientList, setShowClientList] = useState(false);
   const [setsetpaymet, setsetsetpaymet] = useState(false);
-
 
   const agent_id = localStorage.getItem("user_id");
 
@@ -30,9 +29,6 @@ const CartPage = () => {
     address: "",
     paymode: "",
   });
-
-
-
 
   /* ================= PAYMENT MODE HANDLER ================= */
   const handlePayMode = (mode) => {
@@ -54,13 +50,11 @@ const CartPage = () => {
 
   /* ================= CART ITEMS ================= */
   useEffect(() => {
-
     //clean on load only
     if (!setsetpaymet) {
-      localStorage.removeItem('orderid')
-      localStorage.removeItem('datafromorder')
+      localStorage.removeItem("orderid");
+      localStorage.removeItem("datafromorder");
     }
-
 
     if (Object.keys(quantities).length === 0) {
       setItems([]);
@@ -130,30 +124,30 @@ const CartPage = () => {
   //   0
   // );
 
-const totals = items.reduce(
-  (acc, p) => {
-    const qty = quantities[p.product_id];
-    const rowTotal = p.price * qty;
+  const totals = items.reduce(
+    (acc, p) => {
+      const qty = quantities[p.product_id];
+      const rowTotal = p.price * qty;
 
-    let commission = 0;
+      let commission = 0;
 
-    if (p.commission_type == 2) {
-      commission = (rowTotal * p.commission) / 100;
-    } else if (p.commission_type == 1) {
-      commission = p.commission;
-    }
+      if (p.commission_type == 2) {
+        commission = (rowTotal * p.commission) / 100;
+      } else if (p.commission_type == 1) {
+        commission = p.commission;
+      }
 
-    acc.grand += rowTotal;
-    acc.commission += commission;
+      acc.grand += rowTotal;
+      acc.commission += commission;
 
-    return acc;
-  },
-  { grand: 0, commission: 0 }
-);
+      return acc;
+    },
+    { grand: 0, commission: 0 },
+  );
 
-const grandTotal = totals.grand;
-const commissionTotal = totals.commission;
-const payableTotal = grandTotal - commissionTotal;
+  const grandTotal = totals.grand;
+  const commissionTotal = totals.commission;
+  const payableTotal = grandTotal - commissionTotal;
 
   const placeOrder = async () => {
     // 1️⃣ Validate customer info
@@ -195,7 +189,7 @@ const payableTotal = grandTotal - commissionTotal;
 
         if (Number(customer.paymode) === 0) {
           localStorage.setItem("paytype", customer.paymode);
-        }else{
+        } else {
           localStorage.setItem("paytype", customer.paymode);
         }
         localStorage.setItem("orderid", data.order_id);
@@ -204,9 +198,6 @@ const payableTotal = grandTotal - commissionTotal;
       } else {
         data = JSON.parse(localStorage.getItem("datafromorder"));
       }
-
-
-
 
       // 3️⃣ COD payment
       if (Number(customer.paymode) === 0) {
@@ -217,7 +208,7 @@ const payableTotal = grandTotal - commissionTotal;
             navigate("/paymentsuccess", {
               state: { order_no: data.order_no, amount: grandTotal },
             }),
-          1500
+          1500,
         );
         return;
       }
@@ -229,14 +220,13 @@ const payableTotal = grandTotal - commissionTotal;
         return;
       }
 
-
-
       // 5️⃣ Mobile (Capacitor) → open hosted Razorpay checkout page
       // if (Capacitor.isNativePlatform()) {
       const params = new URLSearchParams({
         key: data.razorpayKey,
         // amount: (grandTotal * 100).toString(),
-amount: (payableTotal * 100).toString(),        name: customer.name,
+        amount: (payableTotal * 100).toString(),
+        name: customer.name,
         email: customer.email,
         contact: customer.mobile,
         order_id: data.razorpayOrderId,
@@ -246,23 +236,28 @@ amount: (payableTotal * 100).toString(),        name: customer.name,
       });
 
       // Replace with your server path to razorpay_checkout.php
-      const checkoutUrl = `https://aryafoods.net/aryafoodapp/razorpay_checkout.php?${params.toString()}`;
+      const checkoutUrl = `${BaseUrl}/razorpay_checkout.php?${params.toString()}`;
       await Browser.open({ url: checkoutUrl });
 
-      const listener = Browser.addListener("browserPageLoaded", async (info) => {
-        const url = info.url;
+      const listener = Browser.addListener(
+        "browserPageLoaded",
+        async (info) => {
+          const url = info.url;
 
-        if (url.startsWith("capacitor://")) {
-          alert('if')
-          await Browser.close(); // Auto-close the in-app browser
+          if (url.startsWith("capacitor://")) {
+            alert("if");
+            await Browser.close(); // Auto-close the in-app browser
 
-          if (url === "capacitor://payment-success") alert("Payment Success");
-          else if (url === "capacitor://payment-fail") alert("Payment Failed");
-          else if (url === "capacitor://payment-cancel") alert("Payment Cancelled");
+            if (url === "capacitor://payment-success") alert("Payment Success");
+            else if (url === "capacitor://payment-fail")
+              alert("Payment Failed");
+            else if (url === "capacitor://payment-cancel")
+              alert("Payment Cancelled");
 
-          listener.remove();
-        }
-      });
+            listener.remove();
+          }
+        },
+      );
       return;
     } catch (error) {
       console.error(error);
@@ -339,7 +334,6 @@ amount: (payableTotal * 100).toString(),        name: customer.name,
         </h4>
       </div>
 
-
       <div className="container" style={{ paddingTop: 95, paddingBottom: 80 }}>
         {items.length ? (
           <>
@@ -375,16 +369,36 @@ amount: (payableTotal * 100).toString(),        name: customer.name,
                   <small>₹{p.price}</small>
 
                   <div className="d-flex align-items-center gap-2 mt-1">
-                    <button className="btn btn-sm btn-outline-danger" onClick={() => { decreaseQty(p.product_id); }}>−</button>
+                    <button
+                      className="btn btn-sm btn-outline-danger"
+                      onClick={() => {
+                        decreaseQty(p.product_id);
+                      }}
+                    >
+                      −
+                    </button>
                     <strong>{quantities[p.product_id]}</strong>
-                    <button className="btn btn-sm btn-outline-danger" onClick={() => { increaseQty(p.product_id); }}>+</button>
+                    <button
+                      className="btn btn-sm btn-outline-danger"
+                      onClick={() => {
+                        increaseQty(p.product_id);
+                      }}
+                    >
+                      +
+                    </button>
                   </div>
                 </div>
 
                 <div className="text-end">
                   <strong>₹{p.price * quantities[p.product_id]}</strong>
                   <br />
-                  <button className="btn btn-sm btn-outline-danger mt-3" onClick={() => { removeFromCart(p.product_id); toast.info("Item removed from cart") }}>
+                  <button
+                    className="btn btn-sm btn-outline-danger mt-3"
+                    onClick={() => {
+                      removeFromCart(p.product_id);
+                      toast.info("Item removed from cart");
+                    }}
+                  >
                     <FaTrashAlt />
                   </button>
                 </div>
@@ -404,19 +418,19 @@ amount: (payableTotal * 100).toString(),        name: customer.name,
               }}
             >
               <div className="d-flex justify-content-between">
-  <span>Total</span>
-  <span>₹{grandTotal}</span>
-</div>
+                <span>Total</span>
+                <span>₹{grandTotal}</span>
+              </div>
 
-<div className="d-flex justify-content-between">
-  <span>Commission</span>
-  <span>₹{commissionTotal.toFixed(2)}</span>
-</div>
+              <div className="d-flex justify-content-between">
+                <span>Commission</span>
+                <span>₹{commissionTotal.toFixed(2)}</span>
+              </div>
 
-<div className="d-flex justify-content-between">
-  <span>Payable</span>
-  <span>₹{payableTotal.toFixed(2)}</span>
-</div>
+              <div className="d-flex justify-content-between">
+                <span>Payable</span>
+                <span>₹{payableTotal.toFixed(2)}</span>
+              </div>
             </div>
 
             {/* ================= CHECKOUT DETAILS ================= */}
@@ -456,25 +470,30 @@ amount: (payableTotal * 100).toString(),        name: customer.name,
                 >
                   {clients
                     .filter((c) => {
-                      const name = typeof c === "string" ? c : c.client_name || "";
-                      const mobile = typeof c === "string" ? "" : c.client_mobile || "";
+                      const name =
+                        typeof c === "string" ? c : c.client_name || "";
+                      const mobile =
+                        typeof c === "string" ? "" : c.client_mobile || "";
 
                       return (
-                        name.toLowerCase().includes(clientSearch.toLowerCase()) ||
+                        name
+                          .toLowerCase()
+                          .includes(clientSearch.toLowerCase()) ||
                         mobile.includes(clientSearch)
                       );
                     })
                     .slice(0, 10)
                     .map((c, i) => {
                       const name = typeof c === "string" ? c : c.client_name;
-                      const mobile = typeof c === "string" ? "" : c.client_mobile;
+                      const mobile =
+                        typeof c === "string" ? "" : c.client_mobile;
 
                       return (
                         <div
                           key={i}
                           onClick={() => {
                             setClientSearch(
-                              mobile ? `${name} (${mobile})` : name
+                              mobile ? `${name} (${mobile})` : name,
                             );
                             setShowClientList(false);
                             onClientChange(name);
@@ -495,18 +514,17 @@ amount: (payableTotal * 100).toString(),        name: customer.name,
                       );
                     })}
 
-
                   {clients.filter(
                     (c) =>
                       c.client_name
                         .toLowerCase()
                         .includes(clientSearch.toLowerCase()) ||
-                      c.client_mobile.includes(clientSearch)
+                      c.client_mobile.includes(clientSearch),
                   ).length === 0 && (
-                      <div style={{ padding: 12, color: "#999" }}>
-                        No customer found
-                      </div>
-                    )}
+                    <div style={{ padding: 12, color: "#999" }}>
+                      No customer found
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -570,7 +588,12 @@ amount: (payableTotal * 100).toString(),        name: customer.name,
               />
 
               {/* Address */}
-              <label className="fw-semibold mb-1">Delivery Address <span className="small" style={{ fontSize: "10px" }}>(Please mention state city and pincode)</span></label>
+              <label className="fw-semibold mb-1">
+                Delivery Address{" "}
+                <span className="small" style={{ fontSize: "10px" }}>
+                  (Please mention state city and pincode)
+                </span>
+              </label>
               <textarea
                 className="form-control mb-3"
                 placeholder="Please mention state city and pincode"
@@ -594,8 +617,7 @@ amount: (payableTotal * 100).toString(),        name: customer.name,
                         border: "1px solid #ddd",
                         borderRadius: 10,
                         cursor: "pointer",
-                        background:
-                          customer.paymode === 1 ? "#fff5f5" : "#fff",
+                        background: customer.paymode === 1 ? "#fff5f5" : "#fff",
                         borderColor:
                           customer.paymode === 1 ? "#ff3b3b" : "#ddd",
                       }}
@@ -616,8 +638,7 @@ amount: (payableTotal * 100).toString(),        name: customer.name,
                         border: "1px solid #ddd",
                         borderRadius: 10,
                         cursor: "pointer",
-                        background:
-                          customer.paymode === 0 ? "#fff5f5" : "#fff",
+                        background: customer.paymode === 0 ? "#fff5f5" : "#fff",
                         borderColor:
                           customer.paymode === 0 ? "#ff3b3b" : "#ddd",
                       }}
@@ -638,13 +659,16 @@ amount: (payableTotal * 100).toString(),        name: customer.name,
                     {/* Submit Button */}
                     <button
                       className="btn btn-danger flex-fill"
-                      style={{ borderRadius: 10, padding: "10px 0", fontWeight: 600 }}
+                      style={{
+                        borderRadius: 10,
+                        padding: "10px 0",
+                        fontWeight: 600,
+                      }}
                       onClick={placeOrder}
                     >
                       Pay again
                     </button>
                   </div>
-
                 </>
               ) : (
                 <>
@@ -660,8 +684,7 @@ amount: (payableTotal * 100).toString(),        name: customer.name,
                         border: "1px solid #ddd",
                         borderRadius: 10,
                         cursor: "pointer",
-                        background:
-                          customer.paymode === 1 ? "#fff5f5" : "#fff",
+                        background: customer.paymode === 1 ? "#fff5f5" : "#fff",
                         borderColor:
                           customer.paymode === 1 ? "#ff3b3b" : "#ddd",
                       }}
@@ -681,8 +704,7 @@ amount: (payableTotal * 100).toString(),        name: customer.name,
                         border: "1px solid #ddd",
                         borderRadius: 10,
                         cursor: "pointer",
-                        background:
-                          customer.paymode === 0 ? "#fff5f5" : "#fff",
+                        background: customer.paymode === 0 ? "#fff5f5" : "#fff",
                         borderColor:
                           customer.paymode === 0 ? "#ff3b3b" : "#ddd",
                       }}
@@ -702,7 +724,11 @@ amount: (payableTotal * 100).toString(),        name: customer.name,
                     {/* Submit Button */}
                     <button
                       className="btn btn-danger flex-fill"
-                      style={{ borderRadius: 10, padding: "10px 0", fontWeight: 600 }}
+                      style={{
+                        borderRadius: 10,
+                        padding: "10px 0",
+                        fontWeight: 600,
+                      }}
                       onClick={placeOrder}
                     >
                       Submit
@@ -711,19 +737,26 @@ amount: (payableTotal * 100).toString(),        name: customer.name,
                     {/* Clear Button */}
                     <button
                       className="btn btn-secondary flex-fill"
-                      style={{ borderRadius: 10, padding: "10px 0", fontWeight: 600 }}
-                      onClick={() => setCustomer({ name: "", mobile: "", email: "", address: "" })}
+                      style={{
+                        borderRadius: 10,
+                        padding: "10px 0",
+                        fontWeight: 600,
+                      }}
+                      onClick={() =>
+                        setCustomer({
+                          name: "",
+                          mobile: "",
+                          email: "",
+                          address: "",
+                        })
+                      }
                     >
                       Clear
                     </button>
                   </div>
                 </>
               )}
-
-
-
             </div>
-
           </>
         ) : (
           <div className="text-center mt-5 bg-white p-4 rounded shadow-sm">

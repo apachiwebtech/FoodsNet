@@ -1,9 +1,4 @@
-import {
-  BrowserRouter,
-  Route,
-  Routes,
-  Navigate,
-} from "react-router-dom";
+import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
 import React, { useEffect, useState } from "react";
 import "./App.css";
 
@@ -37,7 +32,6 @@ const ProtectedRoute = ({ children }) => {
   const [loading, setLoading] = React.useState(true);
   const [isValid, setIsValid] = React.useState(false);
 
-
   useEffect(() => {
     const checkUser = async () => {
       const user_id = localStorage.getItem("user_id");
@@ -69,7 +63,6 @@ const ProtectedRoute = ({ children }) => {
         } else {
           setIsValid(false);
         }
-
       } catch (err) {
         console.error(err);
         setIsValid(false);
@@ -95,38 +88,37 @@ const PreventAuthAccess = ({ children }) => {
 function App() {
   const [updateRequired, setUpdateRequired] = useState(false);
   const [downloadLink, setDownloadLink] = useState("");
-const [forceLogout, setForceLogout] = useState(false);
-const [logoutMessage, setLogoutMessage] = useState("");
+  const [forceLogout, setForceLogout] = useState(false);
+  const [logoutMessage, setLogoutMessage] = useState("");
 
   useEffect(() => {
-  const interval = setInterval(async () => {
-    const user_id = localStorage.getItem("user_id");
-    if (!user_id) return;
+    const interval = setInterval(async () => {
+      const user_id = localStorage.getItem("user_id");
+      if (!user_id) return;
 
-    try {
-      const res = await fetch(`${BaseUrl}/login.php`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "profile",
-          user_id,
-        }),
-      });
+      try {
+        const res = await fetch(`${BaseUrl}/login.php`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "profile",
+            user_id,
+          }),
+        });
 
-      const data = await res.json();
+        const data = await res.json();
 
-      if (data.logout) {
-        setLogoutMessage(data.message || "Account deactivated");
-        setForceLogout(true);
+        if (data.logout) {
+          setLogoutMessage(data.message || "Account deactivated");
+          setForceLogout(true);
+        }
+      } catch (err) {
+        console.error(err);
       }
+    }, 5000); // 🔁 every 5 sec
 
-    } catch (err) {
-      console.error(err);
-    }
-  }, 5000); // 🔁 every 5 sec
-
-  return () => clearInterval(interval);
-}, []);
+    return () => clearInterval(interval);
+  }, []);
   /* ================= VERSION CHECK ================= */
   useEffect(() => {
     fetch(`${BaseUrl}/backend.php`, {
@@ -141,9 +133,7 @@ const [logoutMessage, setLogoutMessage] = useState("");
       .then((data) => {
         if (data.status && !data.same) {
           setUpdateRequired(true);
-          setDownloadLink(
-            data.download_link || "https://aryafoods.net/download.php"
-          );
+          setDownloadLink(data.download_link || `${BaseUrl}/../download.php`);
         }
       })
       .catch(() => {});
@@ -194,77 +184,75 @@ const [logoutMessage, setLogoutMessage] = useState("");
   return (
     <div style={{ width: "100%" }}>
       <BrowserRouter>
-{forceLogout && (
-  <div
-    style={{
-      position: "fixed",
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      background: "rgba(0,0,0,0.5)",
-      zIndex: 999999,
-      display: "flex",
-      justifyContent: "center",
-      alignItems: "center",
-    }}
-  >
-    <div
-      style={{
-        width: "90%",
-        maxWidth: 320,
-        background: "#fff",
-        borderRadius: 12,
-        padding: 20,
-        textAlign: "center",
-        position: "relative",
-      }}
-    >
-      {/* ❌ CLOSE BUTTON */}
-      <span
-        onClick={() => {
-          localStorage.clear();
-          window.location.href = "/";
-        }}
-        style={{
-          position: "absolute",
-          top: 10,
-          right: 15,
-          cursor: "pointer",
-          fontSize: 18,
-          color: "#999",
-        }}
-      >
-        ✕
-      </span>
+        {forceLogout && (
+          <div
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              background: "rgba(0,0,0,0.5)",
+              zIndex: 999999,
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+            }}
+          >
+            <div
+              style={{
+                width: "90%",
+                maxWidth: 320,
+                background: "#fff",
+                borderRadius: 12,
+                padding: 20,
+                textAlign: "center",
+                position: "relative",
+              }}
+            >
+              {/* ❌ CLOSE BUTTON */}
+              <span
+                onClick={() => {
+                  localStorage.clear();
+                  window.location.href = "/";
+                }}
+                style={{
+                  position: "absolute",
+                  top: 10,
+                  right: 15,
+                  cursor: "pointer",
+                  fontSize: 18,
+                  color: "#999",
+                }}
+              >
+                ✕
+              </span>
 
-      <h5 style={{ marginBottom: 10 }}>Account Deactivated</h5>
+              <h5 style={{ marginBottom: 10 }}>Account Deactivated</h5>
 
-      <p style={{ fontSize: 14, color: "#555" }}>
-        {logoutMessage}
-      </p>
+              <p style={{ fontSize: 14, color: "#555" }}>{logoutMessage}</p>
 
-      <button
-        onClick={() => {
-          localStorage.clear();
-          window.location.href = "/";
-        }}
-        style={{
-          marginTop: 15,
-          width: "100%",
-          padding: "10px",
-          background: "#d32f2f",
-          color: "#fff",
-          border: "none",
-          borderRadius: 6,
-          fontWeight: 600,
-        }}
-      >
-        Logout
-      </button>
-    </div>
-  </div>
-)}
+              <button
+                onClick={() => {
+                  localStorage.clear();
+                  window.location.href = "/";
+                }}
+                style={{
+                  marginTop: 15,
+                  width: "100%",
+                  padding: "10px",
+                  background: "#d32f2f",
+                  color: "#fff",
+                  border: "none",
+                  borderRadius: 6,
+                  fontWeight: 600,
+                }}
+              >
+                Logout
+              </button>
+            </div>
+          </div>
+        )}
         {/* ================= UPDATE MODAL ================= */}
         {updateRequired && (
           <div

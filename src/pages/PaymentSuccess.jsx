@@ -12,7 +12,7 @@ const PaymentSuccess = () => {
   const [orderdetail, setorderdetail] = useState({});
 
   const openReceipt = async (order_no) => {
-    const receiptUrl = `https://aryafoods.net/receipt_single_app.php?o=${order_no}`;
+    const receiptUrl = `${BaseUrl}/../receipt.php?o=${order_no}`;
     await Browser.open({ url: receiptUrl, windowName: "_blank" });
   };
 
