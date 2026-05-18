@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.apachi_web_arya.app',
+  appId: 'com.apachi_web_foodsnet.app',
   appName: 'Arya Foods',
   webDir: 'build',
 

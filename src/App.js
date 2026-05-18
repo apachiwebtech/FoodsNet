@@ -91,53 +91,53 @@ function App() {
   const [forceLogout, setForceLogout] = useState(false);
   const [logoutMessage, setLogoutMessage] = useState("");
 
-  useEffect(() => {
-    const interval = setInterval(async () => {
-      const user_id = localStorage.getItem("user_id");
-      if (!user_id) return;
+  // useEffect(() => {
+  //   const interval = setInterval(async () => {
+  //     const user_id = localStorage.getItem("user_id");
+  //     if (!user_id) return;
 
-      try {
-        const res = await fetch(`${BaseUrl}/login.php`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "profile",
-            user_id,
-          }),
-        });
+  //     try {
+  //       const res = await fetch(`${BaseUrl}/login.php`, {
+  //         method: "POST",
+  //         headers: { "Content-Type": "application/json" },
+  //         body: JSON.stringify({
+  //           action: "profile",
+  //           user_id,
+  //         }),
+  //       });
 
-        const data = await res.json();
+  //       const data = await res.json();
 
-        if (data.logout) {
-          setLogoutMessage(data.message || "Account deactivated");
-          setForceLogout(true);
-        }
-      } catch (err) {
-        console.error(err);
-      }
-    }, 5000); // 🔁 every 5 sec
+  //       if (data.logout) {
+  //         setLogoutMessage(data.message || "Account deactivated");
+  //         setForceLogout(true);
+  //       }
+  //     } catch (err) {
+  //       console.error(err);
+  //     }
+  //   }, 5000); 
 
-    return () => clearInterval(interval);
-  }, []);
+  //   return () => clearInterval(interval);
+  // }, []);
   /* ================= VERSION CHECK ================= */
-  useEffect(() => {
-    fetch(`${BaseUrl}/backend.php`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        getVersion: true,
-        currentversion: version,
-      }),
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.status && !data.same) {
-          setUpdateRequired(true);
-          setDownloadLink(data.download_link || `${BaseUrl}/../download.php`);
-        }
-      })
-      .catch(() => {});
-  }, []);
+  // useEffect(() => {
+  //   fetch(`${BaseUrl}/backend.php`, {
+  //     method: "POST",
+  //     headers: { "Content-Type": "application/json" },
+  //     body: JSON.stringify({
+  //       getVersion: true,
+  //       currentversion: version,
+  //     }),
+  //   })
+  //     .then((res) => res.json())
+  //     .then((data) => {
+  //       if (data.status && !data.same) {
+  //         setUpdateRequired(true);
+  //         setDownloadLink(data.download_link || `${BaseUrl}/../download.php`);
+  //       }
+  //     })
+  //     .catch(() => {});
+  // }, []);
 
   /* ================= STATUS BAR ================= */
   useEffect(() => {
@@ -184,7 +184,7 @@ function App() {
   return (
     <div style={{ width: "100%" }}>
       <BrowserRouter>
-        {forceLogout && (
+        {/* {forceLogout && (
           <div
             style={{
               position: "fixed",
@@ -210,7 +210,7 @@ function App() {
                 position: "relative",
               }}
             >
-              {/* ❌ CLOSE BUTTON */}
+            
               <span
                 onClick={() => {
                   localStorage.clear();
@@ -252,9 +252,9 @@ function App() {
               </button>
             </div>
           </div>
-        )}
+        )} */}
         {/* ================= UPDATE MODAL ================= */}
-        {updateRequired && (
+        {/* {updateRequired && (
           <div
             style={{
               position: "fixed",
@@ -282,7 +282,7 @@ function App() {
                 boxShadow: "0 10px 30px rgba(0,0,0,0.25)",
               }}
             >
-              {/* ❌ EXIT APP */}
+    
               <span
                 onClick={async () => {
                   if (Capacitor.isNativePlatform()) {
@@ -311,7 +311,6 @@ function App() {
                 Please update to continue.
               </p>
 
-              {/* DOWNLOAD BUTTON */}
               <button
                 onClick={async () => {
                   if (Capacitor.isNativePlatform()) {
@@ -338,7 +337,7 @@ function App() {
               </button>
             </div>
           </div>
-        )}
+        )} */}
 
         {/* ================= APP ROUTES (BLOCK WHEN UPDATE REQUIRED) ================= */}
         {!updateRequired && (

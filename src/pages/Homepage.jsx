@@ -6,11 +6,12 @@ import { useCart } from "../components/context/CartContext";
 import Footer from "../components/Footer";
 import FloatingCartButton from "./FloatingCartButton.jsx";
 import { BaseUrl, ImgUrl } from "../baseURL.jsx";
-import logo from "../components/assets/Aarya_Foods_Logo_02.png";
+// import logo from "../components/assets/Aarya_Foods_Logo_02.png";
 
 const Homepage = () => {
   const [products, setProducts] = useState([]);
   const [vendors, setVendors] = useState([]);
+  const [logo, setLogo] = useState("");
   const [menus, setMenus] = useState([]);
   const [selectedVendor, setSelectedVendor] = useState("");
   const [seletedcat, setseletedcat] = useState("");
@@ -119,6 +120,34 @@ const Homepage = () => {
   }, []);
 
 
+
+const company_master = async () => {
+  try {
+
+    const res = await fetch(`${BaseUrl}/backend.php`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        company_profile: true,
+      }),
+    });
+
+    const d = await res.json();
+
+    if (d.status === "success") {
+      setLogo(d.logo);
+    }
+
+  } catch (error) {
+    console.error("Error fetching logo:", error);
+  }
+};
+
+useEffect(() => {
+  company_master();
+}, []);
   /* ================= LOAD PRODUCTS ================= */
   const handlechanegs = (vendorId, catId) => {
     fetchProducts(vendorId, catId);
